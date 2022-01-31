@@ -1,28 +1,26 @@
-Style files to make ULille presentations with LaTeX.
+Style files to make documents with LaTeX that respect the visual identity
+of the University of Lille as described on https://identite.univ-lille.fr/.
 
-Three kinds of documents are proposed: letters, reports and presentations.
+For the moment, three kinds of documents are proposed: letters, reports and
+presentations; more will come.
 
 These styles expect a recent install of LaTeX and have been tested with the
 texlive 2017 distribution. The files are to be compiled with lualatex.
-These styles need the Verdana and Droid Sans Mono fonts. These fonts are freely
-available for all operrating systems. Verdana is installed by default on Windows
-and MacOS and can be installed on Linux by the ttf-mscorefonts-installer
-(http://corefonts.sourceforge.net/) package. Droid Sans Mono has been created
-for Android (http://en.wikipedia.org/wiki/Droid_fonts) and is avalable for free
-on http://www.fontsquirrel.com/fonts/droid-sans-mono for example or from the
-fonts-droid package on Ubuntu or Debian.
+These styles need the Marianne and Droid Sans Mono fonts. These fonts are freely
+available for all operating systems. Marianne has been created for the French
+state (https://www.gouvernement.fr/charte/charte-graphique-les-fondamentaux/
+la-typographie) and can be downloaded at https://gouvfr.atlassian.net/wiki/
+spaces/DB/pages/223019527/Typographie+-+Typography. Droid Sans Mono has been
+created for Android (http://en.wikipedia.org/wiki/Droid_fonts) and is avalable
+for free on http://www.fontsquirrel.com/fonts/droid-sans-mono for example or
+from the fonts-droid package on the Ubuntu or Debian Linux distributions.
 
 Contents of the directory:
-  - *ULille.sty                   Style files
-  - ex*                           Examples
-  - fondULille*.pdf               PDF files for slide backgrounds
-  - Makefile                      To use with the make command to buid
-                                  the examples
-  - README                        This file
-  - LISEZMOI                      README in French
+  - tex/*.sty                Style files
+  - doc/ex*                  Examples
+  - img/*                    Graphical elements (logos, backgrounds)
+  - README                   This file
+  - LISEZMOI                 README in French
+  - LICENSE                  GPL v3 copyleft license
 
-
---
-These files are distributed under the CC-BY-SA 4.0 license
-(http://creativecommons.org/licenses/by/4.0/)
-by Pierre Boulet <Pierre.Boulet@univ-lille.fr>.
+Initial author: Pierre Boulet <Pierre.Boulet@univ-lille.fr>

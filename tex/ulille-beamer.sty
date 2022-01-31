@@ -1,0 +1,172 @@
+\NeedsTeXFormat{LaTeX2e}[1999/01/01]
+\ProvidesPackage{ulille-beamer}[2022/01/27]
+
+%% paquetages nécessaires
+\RequirePackage{ulille-macros}
+
+%% Déclaration des options
+\DeclareOption{projet}{}
+\DeclareOption{institutionnelFonce}{
+  \renewcommand{\fond@Logos}{\fond{Fond-Diaporama-ULille-BleuHorizon.pdf}}
+  \colorlet{ULilleFond}{Blanc}
+  \colorlet{ULilleCrayon}{BleuHorizon}
+  \colorlet{ULilleCrayonTitre}{BeigeSerein}
+  \colorlet{ULilleStructure}{BleuHorizon}
+  \colorlet{ULilleLiens}{IndigoInclusif}
+  \colorlet{ULilleFondIntercalaire}{BleuHorizon}
+  \colorlet{ULilleCrayonIntercalaire}{BeigeSerein}
+  \renewcommand{\nom@logo}{Logo.sans.baseline-Horizontal-RVB-BleuHorizon.pdf}
+  \renewcommand{\nom@logoTitre}{Logo.sans.baseline-Horizontal-RVB-BeigeSerein.pdf}
+  \renewcommand{\nom@logoIntercalaire}{Logo.sans.baseline-Horizontal-RVB-BeigeSerein.pdf}
+}
+\DeclareOption{institutionnelClair}{
+  \renewcommand{\fond@Logos}{\fond{Fond-Diaporama-ULille-BleuHorizon.pdf}}
+  \colorlet{ULilleFond}{Blanc}
+  \colorlet{ULilleCrayon}{BleuHorizon}
+  \colorlet{ULilleCrayonTitre}{BeigeSerein}
+  \colorlet{ULilleStructure}{BleuHorizon}
+  \colorlet{ULilleLiens}{IndigoInclusif}
+  \colorlet{ULilleFondIntercalaire}{BeigeSerein}
+  \colorlet{ULilleCrayonIntercalaire}{BleuHorizon}
+  \renewcommand{\nom@logo}{Logo.sans.baseline-Horizontal-RVB-BleuHorizon.pdf}
+  \renewcommand{\nom@logoTitre}{Logo.sans.baseline-Horizontal-RVB-BeigeSerein.pdf}
+  \renewcommand{\nom@logoIntercalaire}{Logo.sans.baseline-Horizontal-RVB-BleuHorizon.pdf}
+}
+\newcommand{\fond@Logos}{\fond{Fond-Diaporama-ULille-Blanc.pdf}}
+\colorlet{ULilleFond}{Blanc}
+\colorlet{ULilleCrayon}{IndigoInclusif}
+\colorlet{ULilleCrayonTitre}{IndigoInclusif}
+\colorlet{ULilleSurligneur}{JauneDetermine}
+\colorlet{ULilleStructure}{IndigoInclusif}
+\colorlet{ULilleSecondaire}{RougeAction}
+\colorlet{ULilleLiens}{BleuHorizon}
+\colorlet{ULilleFondIntercalaire}{Blanc}
+\colorlet{ULilleCrayonIntercalaire}{IndigoInclusif}
+\newcommand{\nom@logo}{Logo.sans.baseline-Horizontal-RVB-IndigoInclusif.pdf}
+\newcommand{\nom@logoTitre}{Logo.sans.baseline-Horizontal-RVB-IndigoInclusif.pdf}
+\newcommand{\nom@logoIntercalaire}{Logo.sans.baseline-Horizontal-RVB-IndigoInclusif.pdf}
+
+\ProcessOptions
+
+%% transparent de titre
+\newcommand{\fond}[1]{\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=north west, inner sep=0pt, outer sep=0pt] at (current page.north west)
+    {\includegraphics[keepaspectratio, width=\paperwidth, height=\paperheight]{#1}};
+\end{tikzpicture}}
+
+\setbeamertemplate{title page}
+  {\color{ULilleCrayonTitre}
+  \fond@Logos\vspace{-1cm}
+  \begin{columns}[t]
+  \column{5.25cm}
+  \column{5cm}
+  \scriptsize\insertdate\\
+  \vspace{1.25cm}
+  \huge\inserttitle
+  \end{columns}
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north east, outer sep=0pt] at (current page.north east)
+         {\includegraphics[height=1.2cm]{\nom@logoTitre}};
+    \node[anchor=south east, outer sep=0.25cm] at (current page.south east)
+         {\begin{minipage}{0.5\paperwidth}
+            \raggedleft \tiny \insertauthor
+          \end{minipage}};
+    \end{tikzpicture}
+  }
+
+%% transparents de plan
+\newcommand{\fondPlan}{\color{ULilleCrayonIntercalaire}
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[fill=ULilleFondIntercalaire] (current page.south west) rectangle (16cm,9cm);
+    \node[anchor=north east, outer sep=0pt] at (current page.north east)
+         {\includegraphics[height=0.9cm]{\nom@logoIntercalaire}};
+    \node[anchor=south east, outer sep=0.25cm] at (current page.south east)
+        {\begin{minipage}{0.5\paperwidth}
+           \raggedleft \tiny \insertauthor
+         \end{minipage}};
+   \node[anchor=north west, outer sep=0.25cm] at (current page.north west)
+        {\begin{minipage}{4cm}
+           \tiny\insertdate
+         \end{minipage}};
+    \node[anchor=south west, outer sep=0.25cm] at (current page.south west)
+        {\begin{minipage}{4cm}
+           \large\textbf{\insertframenumber}
+         \end{minipage}};
+    \end{tikzpicture}
+}
+
+%\setbeamercolor{section in toc}{fg=ULilleCrayonIntercalaire, bg=ULilleFondIntercalaire}
+%\setbeamercolor{sections/subsections in toc shaded}{fg=ULilleCrayonIntercalaire, bg=ULilleFondIntercalaire}
+% \setbeamercolor{subsection in toc}{fg=ULilleCrayonIntercalaire, bg=ULilleFondIntercalaire}
+%\setbeamercolor{section in toc shaded}{fg=ULilleSurligneur, bg=ULilleFondIntercalaire}
+% \setbeamercolor{subsection in toc shaded}{fg=ULilleCrayonIntercalaire!50!ULilleFondIntercalaire, bg=ULilleFondIntercalaire}
+\AtBeginSection[] % Do nothing for \section*
+{
+\begin{frame}<beamer>
+%\fondPlan
+\tableofcontents[currentsection]
+\end{frame}
+}
+
+\AtBeginSubsection[] % Do nothing for \subsection*
+{
+\begin{frame}<beamer>
+%\fondPlan
+\tableofcontents[currentsection,currentsubsection]
+\end{frame}
+}
+
+\newcommand{\intercalaire}[2][]{%
+  \begin{frame}[c]
+    \fondPlan
+    \centering
+    {\huge\textbf{#2}}
+
+    #1
+  \end{frame}
+}
+
+%% style de transparent par défaut
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north east, outer sep=0pt] at (current page.north east)
+         {\includegraphics[height=0.9cm]{\nom@logo}};
+    \node[anchor=south east, outer sep=0.25cm] at (current page.south east)
+         {\begin{minipage}{0.5\paperwidth}
+            \raggedleft \tiny \insertauthor
+          \end{minipage}};
+    \node[anchor=north west, outer sep=0.25cm] at (current page.north west)
+         {\begin{minipage}{4cm}
+          \tiny\insertdate
+          \end{minipage}};
+    \node[anchor=south west, outer sep=0.25cm] at (current page.south west)
+         {\begin{minipage}{4cm}
+          \large\textbf{\insertframenumber}
+          \end{minipage}};
+  \end{tikzpicture}%
+}
+
+\addtobeamertemplate{frametitle}{\vspace{0.5cm}}{}
+% \setbeamersize{text margin left=2cm}
+% \setbeamersize{text margin right=2cm}
+\setbeamercolor{title}{fg=ULilleCrayonTitre}
+\setbeamercolor{frametitle}{fg=ULilleCrayon}
+\setbeamerfont{frametitle}{series=\bf}
+\setbeamercolor{normal text}{fg=ULilleCrayon, bg=ULilleFond}
+\usecolortheme[named={ULilleStructure}]{structure}
+\setbeamercolor{block title}{fg=ULilleSecondaire,bg=ULilleStructure}
+\setbeamerfont{block title}{series=\bf}
+\setbeamercolor{block body}{fg=ULilleCrayon,bg=ULilleSurligneur}
+\setbeamercolor{alerted text}{fg=ULilleSecondaire}
+\setbeamerfont{alerted text}{series=\bf}
+\useinnertheme{rectangles}
+
+%% boite sur fond blanc (ou d'une autre couleur passée en paramètre optionnel) transparent
+\newlength{\onwhitelength}
+\newcommand{\onwhite}[2][white]{%
+  \settowidth{\onwhitelength}{#2}
+  \pgfsetfillopacity{0.5}\colorbox{#1}{#2}%
+  \hspace{-\onwhitelength}\hspace{-\fboxsep}%
+  \pgfsetfillopacity{1}#2%
+}

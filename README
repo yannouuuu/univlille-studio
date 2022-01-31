@@ -1,0 +1,28 @@
+Style files to make ULille presentations with LaTeX.
+
+Three kinds of documents are proposed: letters, reports and presentations.
+
+These styles expect a recent install of LaTeX and have been tested with the
+texlive 2017 distribution. The files are to be compiled with lualatex.
+These styles need the Verdana and Droid Sans Mono fonts. These fonts are freely
+available for all operrating systems. Verdana is installed by default on Windows
+and MacOS and can be installed on Linux by the ttf-mscorefonts-installer
+(http://corefonts.sourceforge.net/) package. Droid Sans Mono has been created
+for Android (http://en.wikipedia.org/wiki/Droid_fonts) and is avalable for free
+on http://www.fontsquirrel.com/fonts/droid-sans-mono for example or from the
+fonts-droid package on Ubuntu or Debian.
+
+Contents of the directory:
+  - *ULille.sty                   Style files
+  - ex*                           Examples
+  - fondULille*.pdf               PDF files for slide backgrounds
+  - Makefile                      To use with the make command to buid
+                                  the examples
+  - README                        This file
+  - LISEZMOI                      README in French
+
+
+--
+These files are distributed under the CC-BY-SA 4.0 license
+(http://creativecommons.org/licenses/by/4.0/)
+by Pierre Boulet <Pierre.Boulet@univ-lille.fr>.

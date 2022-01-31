@@ -1,0 +1,48 @@
+\NeedsTeXFormat{LaTeX2e}[1999/01/01]
+\ProvidesPackage{ulille-Lettre}[2022/01/27]
+
+%% paquetages nécessaires
+\RequirePackage{ulille-macros}
+
+\renewcommand{\baselinestretch}{1.2}
+\RequirePackage[a4paper,hmargin=1cm,vmargin=1.25cm]{geometry}
+\RequirePackage{flowfram}
+\newdynamicframe[1]{6cm}{2cm}{1cm}{22cm}[direction]
+\newdynamicframe[1]{4.1cm}{9.9cm}{1cm}{8.45cm}[emetteur]
+\newdynamicframe[1]{6.6cm}{3.3cm}{11.8cm}{19.95cm}[destinataire]
+\newdynamicframe[1]{6.6cm}{0.8cm}{11.8cm}{18.65cm}[date]
+\newdynamicframe[1]{4.1cm}{2.5cm}{1cm}{1.05cm}[adresse]
+\setalldynamicframes{valign=t}
+\newflowframe[1]{12.4cm}{16.05cm}{6cm}{2.3cm}
+\newflowframe[>1]{12.4cm}{22.6cm}{6cm}{2.3cm}
+
+\RequirePackage{ragged2e}
+\setlength{\RaggedRightRightskip}{0pt plus 4em}
+\newcommand{\begdynframe}{\RaggedRight\rule{0pt}{8pt}}
+
+\newcommand{\emetteur}[1]{\setdynamiccontents*{emetteur}{\begdynframe #1}}
+\newcommand{\adresse}[1]{\setdynamiccontents*{adresse}{\begdynframe #1}}
+\newcommand{\direction}[1]{\setdynamiccontents*{direction}{\large\bfseries\begdynframe #1}}
+\newcommand{\destinataire}[1]{\setdynamiccontents*{destinataire}{\begdynframe #1}}
+\newcommand{\lieudate}[1]{\setdynamiccontents*{date}{\begdynframe #1}}
+
+\AtBeginDocument{
+\begdynframe
+\begin{tikzpicture}[remember picture,overlay]%
+\node[anchor=north west, outer sep=2cm] at (current page.north west)  {\includegraphics[width=4.35cm]{Logo.sans.baseline-Horizontal-RVB-Noir-sans.bordure.pdf}};
+\draw (current page.south west) +(0.5cm,9.9cm) -- +(1.1cm,9.9cm);
+\draw (current page.south west) +(0.5cm,19.8cm) -- +(1.1cm,19.8cm);
+\end{tikzpicture}
+
+\vspace{-2\baselineskip}}
+
+\newcommand{\signature}[1]{%
+  \bigskip
+  \strut\hspace*{5.8cm}%
+  \begin{minipage}{6.6cm}
+    \RaggedRight
+    #1
+  \end{minipage}%
+}
+
+\pagestyle{empty}

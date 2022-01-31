@@ -1,0 +1,50 @@
+\NeedsTeXFormat{LaTeX2e}[1999/01/01]
+\ProvidesPackage{ulille-rapport}[2022/01/27]
+
+%% paquetages nécessaires
+%% paquetages nécessaires
+\RequirePackage{graphicx}
+\RequirePackage[hyperref]{xcolor}
+\RequirePackage{ulille-macros}
+\RequirePackage[breaklinks=true,
+                pdfborder=0 0 0,
+                colorlinks=true,
+                linkcolor=black,
+                citecolor=black,
+                filecolor=black,
+                menucolor=black,
+                urlcolor=ULilleLiens,
+                bookmarks=false,
+                pdfhighlight=/O,
+                pdfpagemode=UseNone,
+                pdfpagelayout=OneColumn]{hyperref}
+
+\RequirePackage{scrlayer-scrpage}
+\KOMAoptions{paper=A4,footlines=4.2,headinclude=false,footinclude=false}
+
+%% Style de page
+\renewcommand{\headfont}{\normalfont}
+\clearscrheadfoot
+
+\newcommand{\myfoot}{}
+
+\newcommand{\piedDePage}[1]{%
+  \renewcommand{\myfoot}{\small #1}%
+}
+\piedDePage{\textbf{Nom ou service}\\
+  42 rue Paul Duez, 59000 Lille\\
+  {T.} xxx | \url{www.univ-lille.fr}}
+
+\ohead[]{\thepage}
+\ihead[]{}
+\lofoot[\myfoot]{\myfoot}
+\lefoot[\myfoot]{\myfoot}
+\pagestyle{scrheadings}
+
+\typearea[10mm]{10}
+
+%% Titre et logos
+\titlehead{\logoULille}
+
+%%% Sections
+\addtokomafont{disposition}{\color{ULilleStructure}}

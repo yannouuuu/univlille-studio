@@ -1,0 +1,66 @@
+\documentclass[10pt,twoside]{scrartcl}
+\usepackage{ulille-rapport}
+\usepackage{lipsum}
+
+%%%% Choix de la langue du document
+\selectlanguage{french}
+%\selectlanguage{english}
+
+%%%% Choix des couleurs du document
+%% (la commande \ListeCouleurs génère une table des couleurs disponibles)
+%% /!\ Les modifications de couleurs ci-dessous ne devraient être utilisées
+%% que dans le préambule et être valables pour tout le document.
+% \colorlet{ULilleFond}{Blanc}                % fond de page
+% \colorlet{ULilleCrayon}{Noir}               % texte courant
+% \colorlet{ULilleSurligneur}{JauneDetermine} % fond de la commande \surligne{...}
+% \colorlet{ULilleStructure}{Noir}            % couleur des éléments de structure
+% \colorlet{ULilleSecondaire}{RougeAction}    % couleur de texte utilisée par
+                                              % la commande \colorie{...}
+% \colorlet{ULilleLiens}{BleuHorizon}         % couleur des liens URL
+
+%%%% Titre, auteur, pied de page
+%% Le logo en haut à gauche de la page est chargé par les commandes
+%% \maketitle ou \logoULille
+%% Il peut être adapté en redéfinissant la commande \includeLogo comme suit :
+% \renewcommand{\includeLogo}{\includegraphics[height=2cm]{Logo.sans.baseline-Horizontal-RVB-Noir.pdf}}
+\title{Exemple de rapport au style ULille}
+\author{Pierre Boulet}
+\date{\today}
+\piedDePage{\colorie{Pierre Boulet},  VP infrastructures numériques\\
+  \href{mailto:Pierre.Boulet@univ-lille.fr}{Pierre.Boulet@univ-lille.fr}
+  \colorie{/} \url{https://pro.univ-lille.fr/pierre-boulet}\\
+  42 rue Paul Duez, 59000 Lille\\
+  \colorie{T.} 06 09 08 18 11}
+
+\begin{document}
+\maketitle
+
+\section{Gestion des couleurs}
+
+Liste des couleurs disponibles (voir le site \url{https://identite.univ-lille.fr}) :
+
+\ListeCouleurs
+
+Mise en valeur par la couleur : \surligne{texte surligné}, \colorie{texte colorié}.
+\emph{La mise en valeur par l'italique reste disponible.}
+
+\section{Section}
+\lipsum[1-2]
+
+
+\section{Section}
+\subsection{Sous-section}
+\lipsum[3]
+\subsection{Sous-section}
+\lipsum[4]
+
+\section*{Section non numérotée}
+Exemple de liste :
+\begin{itemize}
+  \item item
+  \begin{itemize}
+    \item sous item.
+  \end{itemize}
+\end{itemize}
+
+\end{document}

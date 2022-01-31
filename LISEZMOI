@@ -1,0 +1,28 @@
+Fichiers de style pour LaTeX pour faire des documents à entête ULille.
+
+Trois types de documents sont proposés : lettres, rapports et présentations.
+
+Ces fichiers supposent une installation récente de LaTeX et ont été testés avec
+la distribution texlive 2017. Il faut utiliser lualatex pour compiler les
+documents. Ce style nécessite l'installation des polices Verdana et Droid Sans
+Mono qui sont disponibles gratuitement pour tout système. Verdana est installée
+par défaut sous Windows et MacOS, et peut être installée sous linux par le
+paquetage ttf-mscorefonts-installer (http://corefonts.sourceforge.net/). Droid
+Sans Mono a été créée pour Android (http://en.wikipedia.org/wiki/Droid_fonts) et
+est disponible par exemple sur http://www.fontsquirrel.com/fonts/droid-sans-mono
+ou le paquetage fonts-droid sur Ubuntu ou Debian.
+
+Contenu du répertoire :
+  - *ULille.sty  			            Fichiers de style
+  - ex*                           Exemples d'utilisation
+  - fondULille*.pdf               PDF des fonds de transparents
+  - Makefile                      À utiliser avec la commande make pour compiler
+                                  les exemples
+  - LISEZMOI                      Ce fichier
+  - README                        LISEZMOI en anglais
+
+
+--
+Ces fichiers sont distribuées sous licence CC-BY-SA 4.0
+(http://creativecommons.org/licenses/by/4.0/)
+par Pierre Boulet <Pierre.Boulet@univ-lille.fr>.

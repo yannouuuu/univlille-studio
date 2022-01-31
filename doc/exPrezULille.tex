@@ -1,0 +1,68 @@
+\documentclass[aspectratio=169]{beamer}
+%%%% Choix du thème
+\usepackage[projet]{ulille-beamer}
+%\usepackage[institutionnelClair]{ulille-beamer}
+%\usepackage[institutionnelFonce]{ulille-beamer}
+
+%%%% Choix de la langue du document
+\selectlanguage{french}
+%\selectlanguage{english}
+
+%%%% Choix des couleurs secondaires du diaporama
+%% (la commande \ListeCouleurs génère une table des couleurs disponibles)
+%% /!\ Les modifications de couleurs ci-dessous ne devraient être utilisées
+%% que dans le préambule et être valables pour tout le document.
+% \colorlet{ULilleSurligneur}{JauneDetermine} % fond de la commande \surligne{...}
+                                              % et des blocks
+% \colorlet{ULilleSecondaire}{RougeAction}    % couleur de texte utilisée par 
+                                              % la commande \alert{...}
+                                              % et les titres de blocs
+
+\title{Titre de la présentation}
+\subtitle{Sous-titre}
+\author{Direction / Service / Composante ou autre\\ Prénom Nom}
+\date{\today}
+
+\begin{document}
+\frame{\titlepage}
+
+\section{Section 1}
+
+\begin{frame}
+\frametitle{Titre du transparent}
+\framesubtitle{Sous-titre éventuel}
+
+\begin{itemize}
+\item Élément
+\item Autre élément
+  \begin{itemize}
+  \item Élément de niveau 2
+  \item Autre élément de niveau 2
+  \end{itemize}
+\item Couleur d'\alert{alerte}
+\end{itemize}
+
+\begin{block}{Bloc de texte}
+  Texte
+\end{block}
+\end{frame}
+
+\section{Section 2}
+
+\begin{frame}
+\frametitle{Liste des couleurs}
+\small\ListeCouleurs
+\end{frame}
+
+% méthode alternative pour le plan
+\intercalaire{Intercalaire 1}
+\intercalaire[avec du texte optionnel]{Intercalaire 2}
+
+% insertion d'image pleine page
+\begin{frame}[t]
+  \fond{ULille-fond-ecran-3.jpg}
+  \frametitle{}
+
+  \onwhite[ULilleFond]{Texte sur fond transparent}
+\end{frame}
+\end{document}

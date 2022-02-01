@@ -3,18 +3,19 @@
 
 %% paquetages nécessaires
 \RequirePackage{ulille-macros}
-
 \renewcommand{\baselinestretch}{1.2}
-\RequirePackage[a4paper,hmargin=1cm,vmargin=1.25cm]{geometry}
+
+% base de la grille = 1,75 cm | 1/2 valeur = 0,875 cm
+\RequirePackage[a4paper,hmargin=1.75cm,vmargin=3.5cm]{geometry}
 \RequirePackage{flowfram}
-\newdynamicframe[1]{6cm}{2cm}{1cm}{22cm}[direction]
-\newdynamicframe[1]{4.1cm}{9.9cm}{1cm}{8.45cm}[emetteur]
-\newdynamicframe[1]{6.6cm}{3.3cm}{11.8cm}{19.95cm}[destinataire]
-\newdynamicframe[1]{6.6cm}{0.8cm}{11.8cm}{18.65cm}[date]
-\newdynamicframe[1]{4.1cm}{2.5cm}{1cm}{1.05cm}[adresse]
+\newdynamicframe[1]{5,25cm}{1.75cm}{0cm}{21cm}[direction]
+\newdynamicframe[1]{4.375cm}{10.5cm}{0cm}{5.25cm}[emetteur]
+\newdynamicframe[1]{4.375cm}{2.625cm}{0cm}{-2.625cm}[adresse]
+\newdynamicframe[1]{6.125cm}{2.5cm}{11.375cm}{17.5cm}[destinataire]
+\newdynamicframe[1]{6.125cm}{1.3125cm}{11.375cm}{15.75cm}[date]
 \setalldynamicframes{valign=t}
-\newflowframe[1]{12.4cm}{16.05cm}{6cm}{2.3cm}
-\newflowframe[>1]{12.4cm}{22.6cm}{6cm}{2.3cm}
+\newflowframe[1]{13.125cm}{15.75cm}{5,25cm}{0cm}
+\newflowframe[>1]{13.125cm}{22.75cm}{5,25cm}{0cm}
 
 \RequirePackage{ragged2e}
 \setlength{\RaggedRightRightskip}{0pt plus 4em}
@@ -26,20 +27,20 @@
 \newcommand{\destinataire}[1]{\setdynamiccontents*{destinataire}{\begdynframe #1}}
 \newcommand{\lieudate}[1]{\setdynamiccontents*{date}{\begdynframe #1}}
 
-\AtBeginDocument{
+\AtBeginDocument{%
 \begdynframe
 \begin{tikzpicture}[remember picture,overlay]%
-\node[anchor=north west, outer sep=2cm] at (current page.north west)  {\includegraphics[width=4.35cm]{Logo.sans.baseline-Horizontal-RVB-Noir-sans.bordure.pdf}};
-\draw (current page.south west) +(0.5cm,9.9cm) -- +(1.1cm,9.9cm);
-\draw (current page.south west) +(0.5cm,19.8cm) -- +(1.1cm,19.8cm);
+\node[anchor=north west, outer sep=1.75cm] at (current page.north west)  {\includegraphics[width=4.375cm]{Logo.sans.baseline-Horizontal-RVB-Noir-sans.bordure.pdf}};
+\draw (current page.south west) +(0.1cm,9.9cm) -- +(0.775cm,9.9cm);
+\draw (current page.south west) +(0.1cm,19.8cm) -- +(0.775cm,19.8cm);
 \end{tikzpicture}
 
 \vspace{-2\baselineskip}}
 
 \newcommand{\signature}[1]{%
   \bigskip
-  \strut\hspace*{5.8cm}%
-  \begin{minipage}{6.6cm}
+  \strut\hspace*{6,125cm}%
+  \begin{minipage}{6.125cm}
     \RaggedRight
     #1
   \end{minipage}%

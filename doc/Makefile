@@ -19,6 +19,6 @@ realclean:
 %.pdf : %.tex
 	$(LATEXMK) $<
 
-exTransparentsULille.tex : ../tex/ulille-beamer.sty
-exLettreULille.tex : ../tex/ulille-lettre.sty
-exRapportULille.tex : ../tex/ulille-rapport.sty
+exTransparentsULille.pdf : ../tex/ulille-beamer.sty
+exLettreULille.pdf : ../tex/ulille-lettre.sty
+exRapportULille.pdf : ../tex/ulille-rapport.sty

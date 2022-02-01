@@ -6,14 +6,16 @@ presentations; more will come.
 
 These styles expect a recent install of LaTeX and have been tested with the
 texlive 2017 distribution. The files are to be compiled with lualatex.
-These styles need the Marianne and Droid Sans Mono fonts. These fonts are freely
-available for all operating systems. Marianne has been created for the French
-state (https://www.gouvernement.fr/charte/charte-graphique-les-fondamentaux/
-la-typographie) and can be downloaded at https://gouvfr.atlassian.net/wiki/
-spaces/DB/pages/223019527/Typographie+-+Typography. Droid Sans Mono has been
-created for Android (http://en.wikipedia.org/wiki/Droid_fonts) and is avalable
-for free on http://www.fontsquirrel.com/fonts/droid-sans-mono for example or
-from the fonts-droid package on the Ubuntu or Debian Linux distributions.
+These styles need the Marianne, Spectral and Droid Sans Mono fonts. These fonts
+are freely available for all operating systems. Marianne has been created for
+the French state (https://www.gouvernement.fr/charte/charte-graphique-les-
+fondamentaux/la-typographie) and can be downloaded at https:/gouvfr.atlassian.
+net/wiki/spaces/DB/pages/223019527/Typographie+-+Typography. Droid Sans Mono has
+been created for Android (http://en.wikipedia.org/wiki/Droid_fonts) and is
+available for free on http://www.fontsquirrel.com/fonts/droid-sans-mono for
+example or from the fonts-droid package on the Ubuntu or Debian Linux
+distributions. Spectral has been commissionned by Google and is available for
+free on https://www.fontsquirrel.com/fonts/spectral for example.
 
 Contents of the directory:
   - tex/*.sty                Style files

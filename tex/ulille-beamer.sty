@@ -3,6 +3,7 @@
 
 %% paquetages nécessaires
 \RequirePackage{ulille-macros}
+\usefonttheme{serif}
 
 %% Déclaration des options
 \DeclareOption{projet}{}
@@ -56,13 +57,16 @@
 
 \setbeamertemplate{title page}
   {\color{ULilleCrayonTitre}
-  \fond@Logos\vspace{-1cm}
-  \begin{columns}[t]
+  \fond@Logos
+  \begin{columns}[c]
   \column{5.25cm}
   \column{5cm}
-  \scriptsize\insertdate\\
-  \vspace{1.25cm}
-  \huge\inserttitle
+  %\strut
+  %\vspace{1.2cm}
+  {\scriptsize\strut\\ \insertdate}\\
+
+  \huge\strut\\
+  \inserttitle
   \end{columns}
   \begin{tikzpicture}[remember picture,overlay]
     \node[anchor=north east, outer sep=0pt] at (current page.north east)

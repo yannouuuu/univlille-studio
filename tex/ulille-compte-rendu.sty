@@ -1,0 +1,66 @@
+\NeedsTeXFormat{LaTeX2e}[1999/01/01]
+\ProvidesPackage{ulille-compte-rendu}[2025/03/04]
+
+%% paquetages nécessaires
+%% paquetages nécessaires
+\RequirePackage{graphicx}
+\RequirePackage[hyperref]{xcolor}
+\RequirePackage{ulille-macros}
+\RequirePackage[hyphens]{url}
+\RequirePackage[breaklinks=true,
+                pdfborder=0 0 0,
+                colorlinks=true,
+                linkcolor=black,
+                citecolor=black,
+                filecolor=black,
+                menucolor=black,
+                urlcolor=ULilleLiens,
+                bookmarks=false,
+                pdfhighlight=/O,
+                pdfpagemode=UseNone,
+                pdfpagelayout=OneColumn]{hyperref}
+
+%% Style de page
+\RequirePackage{scrlayer-scrpage,typearea}
+\KOMAoptions{paper=A4,footlines=4,headinclude=false,footinclude=false,DIV=12,BCOR=0mm}
+
+\setkomafont{pageheadfoot}{\small}
+
+\renewcommand{\includeLogo}{\includegraphics[height=2.5cm]{Logo.sans.baseline-Horizontal-RVB-RougeAction.pdf}}
+\renewcommand{\logoULille}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=south west, inner sep=0pt, outer sep=0.5cm] at (current page.south west)
+      {\includeLogo};
+ \end{tikzpicture}}
+
+\newcommand{\mypagemark}{\strut\\ \strut\\ \strut\\ \pagemark}
+\addtokomafont{pagenumber}{\color{RougeAction}}
+\lofoot[\logoULille]{\logoULille}
+\lefoot[\logoULille]{\logoULille}
+\cfoot[]{}
+\rofoot[\mypagemark]{\mypagemark}
+\refoot[\mypagemark]{\mypagemark}
+\pagestyle{scrheadings}
+
+%% Sections
+\KOMAoptions{headings=big}
+\colorlet{ULilleStructure}{RougeAction}
+\addtokomafont{disposition}{\rmfamily\color{ULilleStructure}}
+\addtokomafont{section}{\color{GrisStatutaire}}
+\AddtoDoHook{heading/begingroup/section}{\pagebreak}
+\AddtoDoHook{heading/endgroup/section}{{\color{ULilleStructure}---}}
+
+%% Titre
+\newcommand{\titre}[1]{%
+  \textbf{\large \color{ULilleStructure} Compte-rendu\\
+  ---}\\
+  {\Large \color{GrisStatutaire} #1}}
+
+%% Table des matières
+\setuptoc{toc}{leveldown}
+
+%% Texte courant
+\raggedright
+\RequirePackage{amssymb}
+\newcommand{\present}{$\boxtimes$}
+\newcommand{\absent}{$\Box$}

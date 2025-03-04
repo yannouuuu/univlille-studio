@@ -1,5 +1,5 @@
 \NeedsTeXFormat{LaTeX2e}[1999/01/01]
-\ProvidesPackage{ulille-rapport}[2022/01/27]
+\ProvidesPackage{ulille-rapport}[2025/03/04]
 
 %% paquetages nécessaires
 %% paquetages nécessaires
@@ -20,32 +20,73 @@
                 pdfpagemode=UseNone,
                 pdfpagelayout=OneColumn]{hyperref}
 
-\RequirePackage{scrlayer-scrpage}
-\KOMAoptions{paper=A4,footlines=4.2,headinclude=false,footinclude=false}
-
 %% Style de page
-\renewcommand{\headfont}{\normalfont}
-\clearscrheadfoot
+\RequirePackage{scrlayer-scrpage,typearea}
+\KOMAoptions{paper=A4,footlines=4,headinclude=false,footinclude=false,DIV=12,BCOR=0mm}
 
-\newcommand{\myfoot}{}
+\setkomafont{pageheadfoot}{\small}
+\newcommand{\nomDeLaDirection}{Nom de la direction}
+\newcommand{\direction}[1]{\renewcommand{\nomDeLaDirection}{#1}}
+\newlength\stextwidthdir
+\settowidth{\stextwidthdir}{\usekomafont{pagefoot}\nomDeLaDirection}
+\newcommand{\myfoot}{
+  \begin{minipage}{\stextwidthdir}
+    \strut\\ \strut\\ ---\strut\\ \nomDeLaDirection
+  \end{minipage}}
 
-\newcommand{\piedDePage}[1]{%
-  \renewcommand{\myfoot}{\small #1}%
-}
-\piedDePage{\textbf{Nom ou service}\\
-  42 rue Paul Duez, 59000 Lille\\
-  {T.} xxx | \url{www.univ-lille.fr}}
+\renewcommand{\logoULille}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=south west, inner sep=0pt, outer sep=0.5cm] at (current page.south west)
+      {\includeLogo};
+ \end{tikzpicture}}
 
-\ohead[]{\thepage}
-\ihead[]{}
-\lofoot[\myfoot]{\myfoot}
-\lefoot[\myfoot]{\myfoot}
+\lofoot[\logoULille]{\logoULille}
+\lefoot[\logoULille]{\logoULille}
+\cfoot[\strut\\ \strut\\ \strut\\ \pagemark]{\strut\\ \strut\\ \strut\\ \pagemark}
+\rofoot[\myfoot]{\myfoot}
+\refoot[\myfoot]{\myfoot}
 \pagestyle{scrheadings}
 
-\typearea[10mm]{10}
-
 %% Titre et logos
-\titlehead{\logoULille}
+\KOMAoptions{titlepage=firstiscover}
+\newlength{\gridwidth}
+\setlength{\gridwidth}{21cm/12}
+\titlehead{\pagecolor{BeigeSerein}%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north east, inner sep=0pt, outer sep=0pt] at (current page.north east){%
+      \tikz \fill [fill=BleuHorizon] (0,0) rectangle  +(-11\gridwidth,-29.7cm+2\gridwidth);};
+    \node[anchor=south west, inner sep=0pt, outer xsep=\gridwidth, outer ysep=0.667\gridwidth] at (current page.south west){\includegraphics[height=0.667\gridwidth]{Logo.sans.baseline-Horizontal-RVB-Noir-sans.bordure.pdf}};
+ \end{tikzpicture}}
+\addtokomafont{subject}{\color{BeigeSerein}\raggedright\Huge}
+\addtokomafont{title}{\color{BeigeSerein}}
+\addtokomafont{author}{\color{BeigeSerein}}
+\addtokomafont{date}{\color{BeigeSerein}}
+\addtokomafont{dedication}{\color{BeigeSerein}}
+\addtokomafont{subject}{\color{BeigeSerein}}
+\setkomafont{publishers}{\scriptsize}
+\publishers{%
+  \begin{tikzpicture}[remember picture,overlay]
+        \node[anchor=south east, inner sep=0pt, outer xsep=\gridwidth, outer ysep=0.5\gridwidth] at (current page.south east){%
+          \begin{minipage}{4cm}
+            ---\\
+            Université de Lille\\
+            42 rue Paul Duez\\
+            59000 Lille\\
+            \\
+            \url{www.univ-lille.fr}
+          \end{minipage}};
+ \end{tikzpicture}}
 
-%%% Sections
+%% Sections
+\KOMAoptions{headings=normal}
+\colorlet{ULilleStructure}{IndigoInclusif}
 \addtokomafont{disposition}{\rmfamily\color{ULilleStructure}}
+\addtokomafont{part}{\color{BleuHorizon}}
+\addtokomafont{chapter}{\color{BleuHorizon}}
+\addtokomafont{subsection}{\itshape}
+\addtokomafont{subsubsection}{\itshape}
+\addtokomafont{partentry}{\color{BleuHorizon}}
+\addtokomafont{chapterentry}{\color{BleuHorizon}}
+
+%% Texte courant
+\raggedright

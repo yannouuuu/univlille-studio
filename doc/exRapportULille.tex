@@ -1,4 +1,4 @@
-\documentclass[fontsize=10pt,twoside]{scrartcl}
+\documentclass[fontsize=10pt,oneside]{scrreprt}
 \usepackage{ulille-rapport}
 \usepackage{lipsum}
 
@@ -23,17 +23,21 @@
 %% \maketitle ou \logoULille
 %% Il peut être adapté en redéfinissant la commande \includeLogo comme suit :
 % \renewcommand{\includeLogo}{\includegraphics[height=2cm]{Logo.sans.baseline-Horizontal-RVB-Noir.pdf}}
-\title{Exemple de rapport au style ULille}
+\subject{Rapport}
+\title{Exemple d'utilisation du style ULille}
 \author{Pierre Boulet}
-\date{\today}
-\piedDePage{\colorie{Pierre Boulet},  VP infrastructures numériques\\
-  \href{mailto:Pierre.Boulet@univ-lille.fr}{Pierre.Boulet@univ-lille.fr}
-  \colorie{/} \url{https://pro.univ-lille.fr/pierre-boulet}\\
-  42 rue Paul Duez, 59000 Lille\\
-  \colorie{T.} 06 09 08 18 11}
+\direction{VP Numérique}
 
 \begin{document}
 \maketitle
+
+\pagecolor{Blanc}
+
+\tableofcontents
+
+\part*{Partie/intercalaire}
+
+\chapter{Chapitre}
 
 \section{Gestion des couleurs}
 

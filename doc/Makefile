@@ -6,7 +6,7 @@ dist:
 	$(MAKE) all
 	$(MAKE) clean
 	-rm ../../ULille-latex.zip
-	cd ../..; zip -r ULille-latex.zip ulille-latex -x ulille-latex/.git\*
+	cd ../..; zip -r ULille-latex.zip ULille -x ULille/.git\*
 
 clean:
 	-$(LATEXMK) -c

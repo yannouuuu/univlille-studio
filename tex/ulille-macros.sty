@@ -9,9 +9,19 @@
 %% polices
 \RequirePackage{fontspec}
 \defaultfontfeatures[\rmfamily,\sffamily]{Ligatures=TeX}
-\setmainfont{Marianne}
-\setsansfont[Scale=MatchLowercase]{Spectral}
-\setmonofont[Scale=MatchLowercase]{Droid Sans Mono}
+\setmainfont{Marianne}[
+    Extension = .otf,
+    UprightFont = *-Regular,
+    BoldFont = *-Bold,
+    ItalicFont = *-RegularItalic,
+    BoldItalicFont = *-BoldItalic]
+\setsansfont[Scale=MatchLowercase]{Spectral}[
+    Extension = .ttf,
+    UprightFont = *-Regular,
+    BoldFont = *-Bold,
+    ItalicFont = *-Italic,
+    BoldItalicFont = *-BoldItalic]
+\setmonofont[Scale=MatchLowercase]{DroidSansMono.ttf}
 \renewcommand{\baselinestretch}{1.2}
 
 %% couleurs

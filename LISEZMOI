@@ -5,11 +5,13 @@ Trois types de documents sont proposés initialement : lettres, rapports et
 présentations ; d'autres suivront.
 
 Ces fichiers supposent une installation récente de LaTeX et ont été testés avec
-les distributions texlive 2017, 2021 et 2024. Il faut utiliser lualatex pour compiler les documents. Ce style nécessite l'installation des polices Marianne, Spectral et Droid Sans Mono qui sont disponibles gratuitement pour tout système. Marianne a été créée pour l'état français (https://www.gouvernement.fr/charte/charte-graphique-les-fondamentaux/la-typographie) et peut être téléchargée à https://gouvfr.atlassian.net/wiki/spaces/DB/pages/223019527/
-Typographie+-+Typography. Droid Sans Mono a été créée pour Android
-(http://en.wikipedia.org/wiki/Droid_fonts) et est disponible par exemple sur
-http://www.fontsquirrel.com/fonts/droid-sans-mono ou le paquetage fonts-droid
-des distributions Linux Ubuntu ou Debian. Spectral a été créée à l'initiative
+les distributions texlive 2017, 2021 et 2024. Il faut utiliser lualatex pour 
+compiler les documents. Ce style nécessite l'installation des polices Marianne 
+et Spectral qui sont disponibles gratuitement pour tout système. Marianne a été 
+créée pour l'état français 
+(https://www.gouvernement.fr/charte/charte-graphique-les-fondamentaux/la-typographie)
+ et peut être téléchargée à https://gouvfr.atlassian.net/wiki/spaces/DB/pages/223019527/
+Typographie+-+Typography. Spectral a été créée à l'initiative
 de Google est est disponible par exemple sur https://www.fontsquirrel.com/
 fonts/spectral. Pour vous simplifier la vie, ces polices de caractères sont
 disponibles dans le répertoire fonts.
@@ -25,6 +27,8 @@ Contenu du répertoire :
   - install-linux.sh         script bash d'installation dans le répertoire
                              de l'utilisateur courant
   - latexmkrc                Fichier à mettre à la racine d'un projet overleaf 
-                             pour permettre l'utilisation de ces styles en considérant que tous les fichiers sont copiés dans un sous-répertoire ULille du projet
+                             pour permettre l'utilisation de ces styles en considérant
+                             que tous les fichiers sont copiés dans un sous-répertoire 
+                             ULille du projet
 
 Auteur initial : Pierre Boulet <Pierre.Boulet@univ-lille.fr>

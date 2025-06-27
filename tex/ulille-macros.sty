@@ -7,6 +7,7 @@
 \RequirePackage{microtype}
 
 %% polices
+\usepackage{gfsneohellenicot}
 \RequirePackage{fontspec}
 \defaultfontfeatures[\rmfamily,\sffamily]{Ligatures=TeX}
 \setmainfont{Marianne}[
@@ -21,7 +22,12 @@
     BoldFont = *-Bold,
     ItalicFont = *-Italic,
     BoldItalicFont = *-BoldItalic]
-\setmonofont[Scale=MatchLowercase]{DroidSansMono.ttf}
+\setmonofont[Scale=MatchUppercase,%
+    ItalicFont=NewCMMono10-Italic.otf,%
+    BoldFont=NewCMMono10-Bold.otf,%
+    BoldItalicFont=NewCMMono10-BoldOblique.otf,%
+    SmallCapsFeatures={Numbers=OldStyle}]{NewCMMono10-Regular.otf}
+%\setmonofont[Scale=MatchLowercase]{Latin Modern Mono Light}
 \renewcommand{\baselinestretch}{1.2}
 
 %% couleurs

@@ -23,8 +23,10 @@ Contents of the directory:
   - README                   This file
   - LISEZMOI                 README in French
   - LICENSE                  GPL v3 copyleft license
-  - install.sh               Bash script for the installation in the current
-                             user's home directory
+  - install-linux.sh         Bash script for the installation in the current
+                             user's home directory under GNU/Linux
+  - install-macos.sh         Bash script for the installation in the current
+                             user's home directory under MacOS
   - latexmkrc                File to copy at the root of an overleaf project
                              to allow the use of these styles considering all 
                              the files are uploaded in a ULille subdirectory of the project.

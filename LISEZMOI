@@ -25,7 +25,9 @@ Contenu du répertoire :
   - LISEZMOI                 Ce fichier
   - LICENSE                  License copyleft GPL v3
   - install-linux.sh         script bash d'installation dans le répertoire
-                             de l'utilisateur courant
+                             de l'utilisateur courant sous GNU/Linux
+  - install-macos.sh         script bash d'installation dans le répertoire
+                             de l'utilisateur courant sous MacOS
   - latexmkrc                Fichier à mettre à la racine d'un projet overleaf 
                              pour permettre l'utilisation de ces styles en considérant
                              que tous les fichiers sont copiés dans un sous-répertoire 

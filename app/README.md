@@ -6,11 +6,7 @@ Application desktop à interfaces natives par plateforme, alimentée par un cœu
 
 ---
 
-## Captures d'écran des interfaces natives
-
-| macOS — SwiftUI Liquid Glass (clair + PDFKit) | macOS — SwiftUI Liquid Glass (sombre) |
-| --- | --- |
-| ![macOS Liquid Glass clair](../docs/screenshots/macos/macos-document-pdf.png) | ![macOS Liquid Glass sombre](../docs/screenshots/macos/macos-dark-style.png) |
+## Captures d'écran (ShadCN UI — Linux `civue`)
 
 | Linux — ShadCN UI sur `civue` (clair + PDFium) | Linux — ShadCN UI sur `civue` (sombre) |
 | --- | --- |
@@ -26,7 +22,7 @@ Application desktop à interfaces natives par plateforme, alimentée par un cœu
   - `src/export/zip.c` : archive ZIP compatible Overleaf (`main.tex`, `Makefile`, `latexmkrc`, `LICENSES/`).
   - `src/build/tectonic.c` : détection Tectonic / LuaLaTeX, exécution sécurisée (`posix_spawn` / `CreateProcessW`).
   - `src/capi/ulille_capi.{h,c}` : API C99 plate (`libulille_capi.a` / `ulille_core.dll`) sans dépendance C2y dans le header.
-- **macOS (`app/macos/Sources/ULilleStudioMac/`)** : application native **SwiftUI Liquid Glass** (`GlassEffectContainer`, `.glassEffect()`, `.buttonStyle(.glass)` / `.glassProminent`, barre flottante translucide, `PDFKit.PDFView`, `ColorPicker`, `Form` `.formStyle(.grouped)`), reliée à `libulille_capi.a`.
+- **macOS (`app/macos/Sources/ULilleStudioMac/`)** : application native **SwiftUI Liquid Glass** suivant les guidelines Apple macOS (architecture type Photos / Aperçu : `NavigationSplitView` + `.listStyle(.sidebar)`, barre d'outils unifiée, toile `PDFKit.PDFView` plein écran avec `.backgroundExtensionEffect()`, et `.inspector()` à droite hébergeant les formulaires `.formStyle(.grouped)` et `ColorPicker` natif), reliée à `libulille_capi.a`.
 - **Windows (`app/windows/ULilleStudio.WinUI/`)** : application native **WinUI 3** (.NET 8 + Windows App SDK 1.7, `MicaBackdrop`, barre de titre étendue, `NavigationView`, `ColorPicker`, `Windows.Data.Pdf.PdfDocument`, P/Invoke sur `ulille_core.dll`).
 - **Linux (`app/src/ui/`, `ulille-studio`)** : interface **ShadCN UI** (palette Neutral `#171717` / `#0A0A0A` sombre et `#F5F5F5` / `#FFFFFF` claire, cadre + panneau principal arrondi, boutons `36 px`, switches `32×18 px`, icônes Lucide et aperçu **PDFium**).
 - **`ulille-gen`** (`src/cli_main.c`) : utilitaire CLI headless multiplateforme.

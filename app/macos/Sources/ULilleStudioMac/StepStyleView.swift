@@ -101,7 +101,7 @@ struct StepStyleView: View {
             in: 0.8...3.5,
             step: 0.1
           )
-          .frame(width: 140)
+          .frame(width: 112)
           Text(String(format: "%.1f cm", model.state.style.logo_height_cm))
             .font(.system(.caption, design: .monospaced))
             .foregroundStyle(.secondary)
@@ -160,7 +160,7 @@ struct StepStyleView: View {
             in: 1.0...1.8,
             step: 0.05
           )
-          .frame(width: 140)
+          .frame(width: 112)
           Text(String(format: "%.2f", model.state.style.linespread))
             .font(.system(.caption, design: .monospaced))
             .foregroundStyle(.secondary)

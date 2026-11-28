@@ -35,7 +35,7 @@ struct StepExportView: View {
               .frame(maxWidth: .infinity)
           }
           .controlSize(.large)
-          .ulGlassButton(.prominent)
+          .buttonStyle(.borderedProminent)
           .tint(ULBrand.indigo)
 
           HStack(spacing: 10) {
@@ -46,7 +46,7 @@ struct StepExportView: View {
                 .frame(maxWidth: .infinity)
             }
             .controlSize(.large)
-            .ulGlassButton(.regular)
+            .buttonStyle(.bordered)
 
             Button {
               model.exportPDFInteractive()
@@ -55,7 +55,7 @@ struct StepExportView: View {
                 .frame(maxWidth: .infinity)
             }
             .controlSize(.large)
-            .ulGlassButton(.regular)
+            .buttonStyle(.bordered)
           }
 
           Button {
@@ -65,7 +65,7 @@ struct StepExportView: View {
               .frame(maxWidth: .infinity)
           }
           .controlSize(.regular)
-          .ulGlassButton(.regular)
+          .buttonStyle(.bordered)
         }
         .padding(.vertical, 4)
       }
@@ -82,7 +82,7 @@ struct StepExportView: View {
               Button("Afficher") {
                 model.revealExportedPath()
               }
-              .ulGlassButton(.regular)
+              .buttonStyle(.bordered)
             }
           }
         }

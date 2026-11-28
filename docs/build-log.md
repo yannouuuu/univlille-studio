@@ -131,8 +131,7 @@
   - Correction de la désérialisation JSON (`app/src/io/json.c`) pour les listes vides de chapitres/sections/diapositives.
   - Garde `__builtin_available(macOS 26.0, *)` + `ULILLE_HAS_SPAWN_ADDCHDIR` dans `app/src/platform/posix.c` pour compiler sans avertissement sur Xcode 16 (macOS 15 SDK) comme Xcode 27 (macOS 27 SDK).
 - **macOS (`app/macos/Sources/ULilleStudioMac/`)** :
-  - Interface native SwiftUI **Liquid Glass** (`.glassEffect()`, `GlassEffectContainer`, `.buttonStyle(.glass)` / `.glassProminent`, sidebar flottante, `PDFKit.PDFView` avec capsule HUD flottante), script `scripts/build-macos-swift.sh` et `scripts/package-macos.sh`.
-  - Captures vérifiées dans `docs/screenshots/macos/` (`macos-document-pdf.png`, `macos-style.png`, `macos-content.png`, `macos-export.png`, `macos-dark-style.png`) après audit visuel et correction du contraste HUD / sidebar.
+  - Interface native SwiftUI **Liquid Glass** suivant les guidelines Apple macOS (type Photos / Aperçu : `NavigationSplitView` + `.listStyle(.sidebar)` natif, `.backgroundExtensionEffect()`, barre d'outils unifiée avec contrôles PDF/zoom/export, `.inspector()` à droite avec formulaires `.formStyle(.grouped)`, et `PDFKit.PDFView` centré au milieu), script `scripts/build-macos-swift.sh` et `scripts/package-macos.sh`.
 - **Linux (`app/src/ui/`)** :
   - Refonte **ShadCN UI** sur `civue` inspirée de `quarrel/quarrel` : cadre `#171717` / `#F5F5F5` + panneau principal arrondi `#0A0A0A` / `#FFFFFF`, breadcrumb + badge sans point médian, boutons `36 px` `rounded(lg)`, switches `32×18 px`.
   - Vérifications headless : `ctest` 6/6 PASS (15,14 s), captures `docs/screenshots/linux-shadcn/*.png`, `--build-test`, `--build-error-test`, `--export-test` PASS.

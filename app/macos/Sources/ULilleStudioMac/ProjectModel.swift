@@ -300,6 +300,7 @@ final class ProjectModel {
   var compileLog: String = ""
   var showAboutSheet: Bool = false
   var showLogSheet: Bool = false
+  var showInspector: Bool = true
   var snapshotRasterMode: Bool = false
   var exportBannerMessage: String?
   var exportBannerPath: String?

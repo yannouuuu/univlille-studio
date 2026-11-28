@@ -100,6 +100,19 @@ extension View {
   }
 
   @ViewBuilder
+  func ulBackgroundExtension() -> some View {
+    #if compiler(>=6.2)
+    if #available(macOS 26.0, *) {
+      self.backgroundExtensionEffect()
+    } else {
+      self
+    }
+    #else
+    self
+    #endif
+  }
+
+  @ViewBuilder
   func ulGlassButton(_ style: ULGlassStyle = .regular) -> some View {
     #if compiler(>=6.2)
     if #available(macOS 26.0, *) {

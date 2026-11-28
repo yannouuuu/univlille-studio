@@ -51,6 +51,8 @@ struct ULilleStudioApp: App {
         Button("4. Export") { model.step = .export }
           .keyboardShortcut("4", modifiers: .command)
         Divider()
+        Button("Afficher / masquer l'inspecteur") { model.showInspector.toggle() }
+          .keyboardShortcut("i", modifiers: [.command, .option])
         Button("Recompiler le PDF") { model.scheduleCompile(immediate: true) }
           .keyboardShortcut("r", modifiers: .command)
         Button("Exporter ZIP") { model.exportZIPInteractive() }
@@ -83,6 +85,7 @@ struct ULilleStudioApp: App {
       .frame(width: 1280, height: 800)
     let hosting = NSHostingView(rootView: rootView)
     hosting.frame = rect
+    hosting.wantsLayer = true
     win.contentView = hosting
     win.orderFront(nil)
 
@@ -94,10 +97,36 @@ struct ULilleStudioApp: App {
     }
 
     func snap(_ name: String) {
-      hosting.layoutSubtreeIfNeeded()
-      pump(0.25)
-      guard let rep = hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds) else { return }
-      hosting.cacheDisplay(in: hosting.bounds, to: rep)
+      let targetView = win.contentView?.superview ?? hosting
+      targetView.layoutSubtreeIfNeeded()
+      pump(0.3)
+      let bounds = targetView.bounds
+      let scale = win.backingScaleFactor > 0 ? win.backingScaleFactor : 2.0
+      let pw = Int(bounds.width * scale)
+      let ph = Int(bounds.height * scale)
+      guard let rep = NSBitmapImageRep(
+        bitmapDataPlanes: nil,
+        pixelsWide: pw,
+        pixelsHigh: ph,
+        bitsPerSample: 8,
+        samplesPerPixel: 4,
+        hasAlpha: true,
+        isPlanar: false,
+        colorSpaceName: .deviceRGB,
+        bytesPerRow: pw * 4,
+        bitsPerPixel: 32
+      ), let ctx = NSGraphicsContext(bitmapImageRep: rep) else { return }
+
+      NSGraphicsContext.saveGraphicsState()
+      NSGraphicsContext.current = ctx
+      ctx.cgContext.scaleBy(x: scale, y: scale)
+      if let layer = targetView.layer {
+        layer.render(in: ctx.cgContext)
+      } else {
+        targetView.cacheDisplay(in: bounds, to: rep)
+      }
+      NSGraphicsContext.restoreGraphicsState()
+
       if let png = rep.representation(using: .png, properties: [:]) {
         let path = "\(outDir)/\(name).png"
         try? png.write(to: URL(fileURLWithPath: path))
@@ -116,7 +145,6 @@ struct ULilleStudioApp: App {
 
     win.appearance = NSAppearance(named: .aqua)
     hosting.appearance = win.appearance
-    NSApp.appearance = win.appearance
     model.state.ui.dark_mode = false
     model.step = .document
     snap("macos-document-pdf")
@@ -132,7 +160,6 @@ struct ULilleStudioApp: App {
 
     win.appearance = NSAppearance(named: .darkAqua)
     hosting.appearance = win.appearance
-    NSApp.appearance = win.appearance
     model.state.ui.dark_mode = true
     model.step = .style
     snap("macos-dark-style")

@@ -69,19 +69,15 @@ private struct DocTypeRow: View {
 
   var body: some View {
     Button(action: action) {
-      HStack(spacing: 14) {
-        ZStack {
-          RoundedRectangle(cornerRadius: 10, style: .continuous)
-            .fill(selected ? ULBrand.indigo.opacity(0.16) : Color.primary.opacity(0.06))
-            .frame(width: 38, height: 38)
-          Image(systemName: choice.symbol)
-            .font(.system(size: 16, weight: .semibold))
-            .foregroundStyle(selected ? ULBrand.indigo : .secondary)
-        }
+      HStack(spacing: 12) {
+        Image(systemName: choice.symbol)
+          .font(.system(size: 16, weight: .medium))
+          .foregroundStyle(selected ? ULBrand.indigo : .secondary)
+          .frame(width: 24)
 
         VStack(alignment: .leading, spacing: 2) {
           Text(choice.title)
-            .font(.body.weight(.semibold))
+            .font(.body.weight(selected ? .semibold : .regular))
             .foregroundStyle(.primary)
           Text(choice.subtitle)
             .font(.caption)
@@ -90,19 +86,17 @@ private struct DocTypeRow: View {
 
         Spacer()
 
-        Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-          .font(.system(size: 17))
-          .foregroundStyle(selected ? ULBrand.indigo : Color.secondary.opacity(0.45))
+        if selected {
+          Image(systemName: "checkmark.circle.fill")
+            .font(.system(size: 16))
+            .foregroundStyle(ULBrand.indigo)
+        }
       }
-      .padding(10)
+      .padding(.horizontal, 8)
+      .padding(.vertical, 6)
       .background(
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
-          .fill(selected ? ULBrand.indigo.opacity(0.08) : Color.clear)
-      )
-      .overlay(
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
-          .stroke(selected ? ULBrand.indigo.opacity(0.75) : Color.primary.opacity(0.08),
-                  lineWidth: selected ? 1.5 : 1)
+        RoundedRectangle(cornerRadius: 8, style: .continuous)
+          .fill(selected ? ULBrand.indigo.opacity(0.10) : Color.clear)
       )
       .contentShape(Rectangle())
     }

@@ -4,15 +4,11 @@ import SwiftUI
 
 struct PDFPreviewPane: View {
   @Bindable var model: ProjectModel
-  @Environment(\.colorScheme) private var colorScheme
-
-  private var pageCount: Int {
-    model.pdfDocument?.pageCount ?? 0
-  }
 
   var body: some View {
     ZStack(alignment: .bottom) {
-      deskBackground
+      Color(nsColor: .underPageBackgroundColor)
+        .ignoresSafeArea()
 
       if let doc = model.pdfDocument, doc.pageCount > 0 {
         if model.snapshotRasterMode,
@@ -23,9 +19,7 @@ struct PDFPreviewPane: View {
             .aspectRatio(contentMode: .fit)
             .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
             .shadow(color: .black.opacity(0.16), radius: 18, y: 8)
-            .padding(.top, 20)
-            .padding(.horizontal, 26)
-            .padding(.bottom, 76)
+            .padding(28)
         } else {
           NativePDFKitView(
             document: doc,
@@ -33,194 +27,51 @@ struct PDFPreviewPane: View {
             zoomScale: $model.zoomScale,
             fitToWidth: $model.fitToWidth
           )
-          .padding(.top, 16)
-          .padding(.horizontal, 22)
-          .padding(.bottom, 76)
         }
       } else {
         SyntheticSheetPreview(model: model)
-          .padding(.horizontal, 28)
-          .padding(.vertical, 28)
-          .padding(.bottom, 54)
+          .padding(32)
       }
 
-      floatingGlassHUD
-        .padding(.horizontal, 18)
-        .padding(.bottom, 16)
-    }
-  }
-
-  private var deskBackground: some View {
-    Group {
-      if colorScheme == .dark {
-        Color(red: 0.08, green: 0.085, blue: 0.11)
-      } else {
-        Color(red: 0.945, green: 0.942, blue: 0.935)
-      }
-    }
-    .ignoresSafeArea()
-  }
-
-  private var floatingGlassHUD: some View {
-    let isDark = model.state.ui.dark_mode
-    let fg: Color = isDark ? Color.white.opacity(0.92) : Color(white: 0.14)
-
-    return ULGlassContainer(spacing: 10) {
-      HStack(spacing: 10) {
-        statusButton
-
-        if pageCount > 0 {
-          Divider()
-            .frame(height: 16)
-
-          HStack(spacing: 6) {
-            Button {
-              if model.currentPageIndex > 0 {
-                model.currentPageIndex -= 1
-              }
-            } label: {
-              Image(systemName: "chevron.left")
-                .foregroundStyle(model.currentPageIndex <= 0 ? fg.opacity(0.35) : fg)
-                .frame(width: 22, height: 22)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(model.currentPageIndex <= 0)
-
-            Text("\(model.currentPageIndex + 1) / \(pageCount)")
-              .font(.system(.caption, design: .monospaced).weight(.medium))
-              .monospacedDigit()
-              .foregroundStyle(fg)
-              .frame(minWidth: 44)
-
-            Button {
-              if model.currentPageIndex + 1 < pageCount {
-                model.currentPageIndex += 1
-              }
-            } label: {
-              Image(systemName: "chevron.right")
-                .foregroundStyle(model.currentPageIndex + 1 >= pageCount ? fg.opacity(0.35) : fg)
-                .frame(width: 22, height: 22)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(model.currentPageIndex + 1 >= pageCount)
-          }
-
-          Divider()
-            .frame(height: 16)
-
-          HStack(spacing: 6) {
-            Button {
-              model.fitToWidth = false
-              model.zoomScale = max(0.5, model.zoomScale - 0.15)
-            } label: {
-              Image(systemName: "minus.magnifyingglass")
-                .foregroundStyle(fg)
-                .frame(width: 22, height: 22)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .help("Réduire")
-
-            Button {
-              model.fitToWidth = true
-            } label: {
-              Image(systemName: model.fitToWidth ? "arrow.up.left.and.arrow.down.right.circle.fill"
-                                               : "arrow.up.left.and.arrow.down.right")
-                .foregroundStyle(model.fitToWidth ? ULBrand.indigo : fg)
-                .frame(width: 22, height: 22)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .help("Ajuster à la largeur")
-
-            Button {
-              model.fitToWidth = false
-              model.zoomScale = min(2.4, model.zoomScale + 0.15)
-            } label: {
-              Image(systemName: "plus.magnifyingglass")
-                .foregroundStyle(fg)
-                .frame(width: 22, height: 22)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .help("Agrandir")
+      if case .compiling = model.compileState {
+        statusCapsule {
+          HStack(spacing: 8) {
+            ProgressView().controlSize(.small)
+            Text("Compilation LaTeX…")
+              .font(.caption.weight(.medium))
           }
         }
-
-        Divider()
-          .frame(height: 16)
-
-        Button {
-          model.scheduleCompile(immediate: true)
-        } label: {
-          Image(systemName: "arrow.clockwise")
-            .foregroundStyle(fg)
-            .frame(width: 22, height: 22)
-            .contentShape(Rectangle())
+      } else if case let .error(summary) = model.compileState {
+        statusCapsule {
+          Button {
+            model.showLogSheet = true
+          } label: {
+            HStack(spacing: 6) {
+              Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(.red)
+              Text(summary)
+                .font(.caption.weight(.medium))
+                .lineLimit(1)
+              Text("Journal")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(ULBrand.indigo)
+            }
+          }
+          .buttonStyle(.plain)
         }
-        .buttonStyle(.plain)
-        .help("Recompiler le PDF (⌘R)")
       }
-      .foregroundStyle(fg)
-      .padding(.horizontal, 14)
-      .padding(.vertical, 8)
-      .background(isDark ? Color(white: 0.14, opacity: 0.82) : Color(white: 0.99, opacity: 0.84), in: Capsule())
-      .ulGlassCapsule(interactive: true)
-      .shadow(color: .black.opacity(0.16), radius: 14, y: 6)
     }
-    .environment(\.colorScheme, isDark ? .dark : .light)
   }
 
-  @ViewBuilder
-  private var statusButton: some View {
-    switch model.compileState {
-    case .idle:
-      Label("Aperçu gabarit", systemImage: "doc.plaintext")
-        .font(.caption.weight(.medium))
-        .foregroundStyle(.secondary)
-    case .compiling:
-      HStack(spacing: 6) {
-        ProgressView()
-          .controlSize(.small)
-        Text("Compilation…")
-          .font(.caption.weight(.medium))
-      }
-    case let .ready(compiler, _):
-      Button {
-        model.showLogSheet = true
-      } label: {
-        HStack(spacing: 6) {
-          Circle()
-            .fill(.green)
-            .frame(width: 7, height: 7)
-          Text(compiler)
-            .font(.caption.weight(.medium))
-        }
-      }
-      .buttonStyle(.plain)
-      .help("Voir le journal de compilation")
-    case let .error(summary):
-      Button {
-        model.showLogSheet = true
-      } label: {
-        HStack(spacing: 6) {
-          Image(systemName: "exclamationmark.triangle.fill")
-            .foregroundStyle(.red)
-          Text(summary)
-            .font(.caption.weight(.medium))
-            .lineLimit(1)
-            .frame(maxWidth: 160, alignment: .leading)
-        }
-      }
-      .buttonStyle(.plain)
-      .help("Ouvrir le journal d'erreur LaTeX")
-    case .unavailable:
-      Label("Tectonic / LuaLaTeX absent", systemImage: "info.circle")
-        .font(.caption.weight(.medium))
-        .foregroundStyle(.secondary)
+  private func statusCapsule<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+    ULGlassContainer(spacing: 8) {
+      content()
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .ulGlassCapsule(interactive: true)
+        .shadow(color: .black.opacity(0.14), radius: 12, y: 5)
     }
+    .padding(.bottom, 18)
   }
 }
 

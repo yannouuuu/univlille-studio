@@ -24,3 +24,22 @@
 | `doc/exLettreULille.tex` | PASS (`exit=0`) | 17 392 o | PASS (`exit=0`) | 15 855 o |
 | `doc/exCompteRenduULille.tex` | PASS (`exit=0`) | 31 198 o | PASS (`exit=0`) | 22 972 o |
 | `doc/exPrezULille.tex` | PASS (`exit=0`) | 1 763 659 o | PASS (`exit=0`) | 1 761 894 o |
+
+---
+
+## Phase 2 — Couche LaTeX (`ulille-config.sty` + hooks)
+
+- **Ajout** : `tex/ulille-config.sty` (`fontdir`, `logo`, `coverlogo`, `logoheight`, `fond`, `texte`, `structure`, `accent`, `surligneur`, `liens`, `coverfond`, `coverbloc`, `covertexte`, `mainfont`, `sansfont`, `linespread`).
+- **Hooks ajoutés sans réécriture** sur `ulille-macros.sty`, `ulille-rapport.sty`, `ulille-lettre.sty`, `ulille-compte-rendu.sty`, `ulille-beamer.sty`.
+- **Exemple & script de non-régression** : `doc/exStyleULille.tex`, `scripts/test-latex.sh`.
+
+### Résultats `scripts/test-latex.sh`
+
+| Document | LuaLaTeX (TeX Live 2026) | Taille PDF | Tectonic 0.17.0 | Taille PDF |
+|---|---|---|---|---|
+| `doc/exRapportULille.tex` | PASS (`exit=0`) | 41 805 o | PASS (`exit=0`) | 38 360 o |
+| `doc/exLettreULille.tex` | PASS (`exit=0`) | 17 392 o | PASS (`exit=0`) | 15 855 o |
+| `doc/exCompteRenduULille.tex` | PASS (`exit=0`) | 31 198 o | PASS (`exit=0`) | 22 969 o |
+| `doc/exPrezULille.tex` | PASS (`exit=0`) | 1 763 659 o | PASS (`exit=0`) | 1 761 895 o |
+| `doc/exStyleULille.tex` (`fontdir=fonts`) | PASS (`exit=0`) | 28 498 o | PASS (`exit=0`) | 25 653 o |
+

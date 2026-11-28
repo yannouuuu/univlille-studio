@@ -1,6 +1,7 @@
 \NeedsTeXFormat{LaTeX2e}[1999/01/01]
 \ProvidesPackage{ulille-macros}[2022/01/27]
 
+\RequirePackage{ulille-config}
 \RequirePackage[english,french]{babel}
 \RequirePackage{calc,tikz}
 \RequirePackage{xspace}
@@ -10,25 +11,82 @@
 \usepackage{gfsneohellenicot}
 \RequirePackage{fontspec}
 \defaultfontfeatures[\rmfamily,\sffamily]{Ligatures=TeX}
-\setmainfont{Marianne}[
-    Extension = .otf,
-    UprightFont = *-Regular,
-    BoldFont = *-Bold,
-    ItalicFont = *-RegularItalic,
-    BoldItalicFont = *-BoldItalic]
-\setsansfont[Scale=MatchLowercase]{Spectral}[
-    Extension = .ttf,
-    UprightFont = *-Regular,
-    BoldFont = *-Bold,
-    ItalicFont = *-Italic,
-    BoldItalicFont = *-BoldItalic]
+\def\ulille@name@marianne{Marianne}
+\def\ulille@name@spectral{Spectral}
+\newcommand{\ulille@loadmarianne@main}[1]{%
+  \setmainfont{Marianne}[
+      #1
+      Extension = .otf,
+      UprightFont = *-Regular,
+      BoldFont = *-Bold,
+      ItalicFont = *-RegularItalic,
+      BoldItalicFont = *-BoldItalic]}
+\newcommand{\ulille@loadspectral@main}[1]{%
+  \setmainfont{Spectral}[
+      #1
+      Extension = .ttf,
+      UprightFont = *-Regular,
+      BoldFont = *-Bold,
+      ItalicFont = *-Italic,
+      BoldItalicFont = *-BoldItalic]}
+\newcommand{\ulille@loadmarianne@sans}[1]{%
+  \setsansfont[Scale=MatchLowercase]{Marianne}[
+      #1
+      Extension = .otf,
+      UprightFont = *-Regular,
+      BoldFont = *-Bold,
+      ItalicFont = *-RegularItalic,
+      BoldItalicFont = *-BoldItalic]}
+\newcommand{\ulille@loadspectral@sans}[1]{%
+  \setsansfont[Scale=MatchLowercase]{Spectral}[
+      #1
+      Extension = .ttf,
+      UprightFont = *-Regular,
+      BoldFont = *-Bold,
+      ItalicFont = *-Italic,
+      BoldItalicFont = *-BoldItalic]}
+\ifx\ulille@fontdir\ulille@empty
+  \def\ulille@pathopt{}%
+\else
+  \edef\ulille@pathopt{Path = \ulille@fontdir,}%
+\fi
+\ifx\ulille@mainfont\ulille@empty
+  \expandafter\ulille@loadmarianne@main\expandafter{\ulille@pathopt}
+\else
+  \ifx\ulille@mainfont\ulille@name@spectral
+    \expandafter\ulille@loadspectral@main\expandafter{\ulille@pathopt}
+  \else
+    \ifx\ulille@mainfont\ulille@name@marianne
+      \expandafter\ulille@loadmarianne@main\expandafter{\ulille@pathopt}
+    \else
+      \setmainfont{\ulille@mainfont}
+    \fi
+  \fi
+\fi
+\ifx\ulille@sansfont\ulille@empty
+  \expandafter\ulille@loadspectral@sans\expandafter{\ulille@pathopt}
+\else
+  \ifx\ulille@sansfont\ulille@name@marianne
+    \expandafter\ulille@loadmarianne@sans\expandafter{\ulille@pathopt}
+  \else
+    \ifx\ulille@sansfont\ulille@name@spectral
+      \expandafter\ulille@loadspectral@sans\expandafter{\ulille@pathopt}
+    \else
+      \setsansfont[Scale=MatchLowercase]{\ulille@sansfont}
+    \fi
+  \fi
+\fi
 \setmonofont[Scale=MatchUppercase,%
     ItalicFont=NewCMMono10-Italic.otf,%
     BoldFont=NewCMMono10-Bold.otf,%
     BoldItalicFont=NewCMMono10-BoldOblique.otf,%
     SmallCapsFeatures={Numbers=OldStyle}]{NewCMMono10-Regular.otf}
 %\setmonofont[Scale=MatchLowercase]{Latin Modern Mono Light}
-\renewcommand{\baselinestretch}{1.2}
+\ifx\ulille@linespread\ulille@empty
+  \renewcommand{\baselinestretch}{1.2}
+\else
+  \renewcommand{\baselinestretch}{\ulille@linespread}
+\fi
 
 %% couleurs
 \definecolor{BleuHorizon}{RGB}{0,0,55}
@@ -75,6 +133,7 @@
 \colorlet{ULilleStructure}{Noir}
 \colorlet{ULilleSecondaire}{RougeAction}
 \colorlet{ULilleLiens}{BleuHorizon}
+\ulille@applycolors
 
 \newcommand{\colorie}[1]{\textcolor{ULilleSecondaire}{#1}}
 \newcommand{\surligne}[1]{\colorbox{ULilleSurligneur}{#1}}
@@ -84,7 +143,15 @@
 }
 
 %% logo
-\newcommand{\includeLogo}{\includegraphics[height=2.5cm]{Logo.sans.baseline-Horizontal-RVB-Noir.pdf}}
+\newcommand{\ulille@default@logo}{Logo.sans.baseline-Horizontal-RVB-Noir.pdf}
+\newcommand{\ulille@default@logoheight}{2.5cm}
+\newcommand{\ulille@resolve@logo}[1]{%
+  \ifx\ulille@logo\ulille@empty #1\else \ulille@logo\fi
+}
+\newcommand{\ulille@resolve@logoheight}[1]{%
+  \ifx\ulille@logoheight\ulille@empty #1\else \ulille@logoheight\fi
+}
+\newcommand{\includeLogo}{\includegraphics[height=\ulille@resolve@logoheight{\ulille@default@logoheight}]{\ulille@resolve@logo{\ulille@default@logo}}}
 \newcommand{\logoULille}{%
   \begin{tikzpicture}[remember picture,overlay]
     \node[anchor=north west, inner sep=0pt, outer sep=0cm] at (current page.north west)

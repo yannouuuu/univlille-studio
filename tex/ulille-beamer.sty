@@ -49,6 +49,16 @@
 
 \ProcessOptions
 
+\ulille@applycolors
+\ifx\ulille@logo\ulille@empty\else
+  \renewcommand{\nom@logo}{\ulille@logo}
+  \renewcommand{\nom@logoTitre}{\ulille@logo}
+  \renewcommand{\nom@logoIntercalaire}{\ulille@logo}
+\fi
+\ifx\ulille@coverlogo\ulille@empty\else
+  \renewcommand{\nom@logoTitre}{\ulille@coverlogo}
+\fi
+
 %% transparent de titre
 \newcommand{\fond}[1]{\begin{tikzpicture}[remember picture,overlay]
   \node[anchor=north west, inner sep=0pt, outer sep=0pt] at (current page.north west)

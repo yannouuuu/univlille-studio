@@ -27,7 +27,7 @@
 
 \setkomafont{pageheadfoot}{\small}
 
-\renewcommand{\includeLogo}{\includegraphics[height=2.5cm]{Logo.sans.baseline-Horizontal-RVB-RougeAction.pdf}}
+\renewcommand{\includeLogo}{\includegraphics[height=\ulille@resolve@logoheight{2.5cm}]{\ulille@resolve@logo{Logo.sans.baseline-Horizontal-RVB-RougeAction.pdf}}}
 \renewcommand{\logoULille}{%
   \begin{tikzpicture}[remember picture,overlay]
     \node[anchor=south west, inner sep=0pt, outer sep=0.5cm] at (current page.south west)
@@ -35,7 +35,9 @@
  \end{tikzpicture}}
 
 \newcommand{\mypagemark}{\strut\\ \strut\\ \strut\\ \pagemark}
-\addtokomafont{pagenumber}{\color{RougeAction}}
+\colorlet{ULilleStructure}{RougeAction}
+\ulille@applycolors
+\addtokomafont{pagenumber}{\color{ULilleStructure}}
 \lofoot[\logoULille]{\logoULille}
 \lefoot[\logoULille]{\logoULille}
 \cfoot[]{}
@@ -45,7 +47,6 @@
 
 %% Sections
 \KOMAoptions{headings=big}
-\colorlet{ULilleStructure}{RougeAction}
 \addtokomafont{disposition}{\rmfamily\color{ULilleStructure}}
 \addtokomafont{section}{\color{GrisStatutaire}}
 \AddtoDoHook{heading/begingroup/section}{\pagebreak}

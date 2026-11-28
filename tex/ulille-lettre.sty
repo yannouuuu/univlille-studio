@@ -39,10 +39,19 @@
 \newcommand{\destinataire}[1]{\setdynamiccontents*{destinataire}{\begdynframe #1}}
 \newcommand{\lieudate}[1]{\setdynamiccontents*{date}{\begdynframe #1}}
 
+\renewcommand{\includeLogo}{%
+  \ifx\ulille@logoheight\ulille@empty
+    \includegraphics[width=4.375cm]{\ulille@resolve@logo{Logo.sans.baseline-Horizontal-RVB-Noir-sans.bordure.pdf}}%
+  \else
+    \includegraphics[height=\ulille@logoheight]{\ulille@resolve@logo{Logo.sans.baseline-Horizontal-RVB-Noir-sans.bordure.pdf}}%
+  \fi
+}
+\ulille@applycolors
+
 \AtBeginDocument{%
 \begdynframe
 \begin{tikzpicture}[remember picture,overlay]%
-\node[anchor=north west, outer sep=1.75cm] at (current page.north west)  {\includegraphics[width=4.375cm]{Logo.sans.baseline-Horizontal-RVB-Noir-sans.bordure.pdf}};
+\node[anchor=north west, outer sep=1.75cm] at (current page.north west)  {\includeLogo};
 \draw (current page.south west) +(0.1cm,9.9cm) -- +(0.775cm,9.9cm);
 \draw (current page.south west) +(0.1cm,19.8cm) -- +(0.775cm,19.8cm);
 \end{tikzpicture}
@@ -57,6 +66,44 @@
     #1
   \end{minipage}%
 }
-\setsansfont{Marianne}
+\ifx\ulille@fontdir\ulille@empty
+  \ifx\ulille@sansfont\ulille@empty
+    \setsansfont{Marianne}
+  \else
+    \setsansfont{\ulille@sansfont}
+  \fi
+\else
+  \ifx\ulille@sansfont\ulille@empty
+    \setsansfont{Marianne}[
+      Path = \ulille@fontdir,
+      Extension = .otf,
+      UprightFont = *-Regular,
+      BoldFont = *-Bold,
+      ItalicFont = *-RegularItalic,
+      BoldItalicFont = *-BoldItalic]
+  \else
+    \ifx\ulille@sansfont\ulille@name@spectral
+      \setsansfont{Spectral}[
+        Path = \ulille@fontdir,
+        Extension = .ttf,
+        UprightFont = *-Regular,
+        BoldFont = *-Bold,
+        ItalicFont = *-Italic,
+        BoldItalicFont = *-BoldItalic]
+    \else
+      \ifx\ulille@sansfont\ulille@name@marianne
+        \setsansfont{Marianne}[
+          Path = \ulille@fontdir,
+          Extension = .otf,
+          UprightFont = *-Regular,
+          BoldFont = *-Bold,
+          ItalicFont = *-RegularItalic,
+          BoldItalicFont = *-BoldItalic]
+      \else
+        \setsansfont{\ulille@sansfont}
+      \fi
+    \fi
+  \fi
+\fi
 
 \pagestyle{empty}

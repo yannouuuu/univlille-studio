@@ -1,0 +1,47 @@
+\documentclass[fontsize=10pt,oneside,parskip=half]{scrreprt}
+\usepackage{graphicx}
+\graphicspath{{img/}}
+\usepackage[
+  fontdir=fonts,
+  logo=Logo.sans.baseline-Horizontal-RVB-BleuHorizon.pdf,
+  coverlogo=Logo.sans.baseline-Horizontal-RVB-BeigeSerein.pdf,
+  logoheight=2.2cm,
+  fond=F7F5F2,
+  texte=1E1E1E,
+  structure=5862ED,
+  accent=FC535C,
+  surligneur=FFD24B,
+  liens=000037,
+  coverfond=FAF0E1,
+  coverbloc=000037,
+  covertexte=FAF0E1,
+  mainfont=Marianne,
+  sansfont=Spectral,
+  linespread=1.25
+]{ulille-config}
+\usepackage{ulille-rapport}
+
+\subject{Rapport personnalisé}
+\title{Validation des hooks ulille-config}
+\author{ULille Studio}
+\direction{Démonstration de style}
+
+\begin{document}
+\selectlanguage{french}
+\maketitle
+\pagecolor{ULilleFond}
+
+\tableofcontents
+
+\chapter{Couleurs et polices}
+
+Texte courant en Marianne avec \textsf{Spectral en sans-serif},
+\surligne{texte surligné}, \colorie{texte accentué} et un lien
+\url{https://www.univ-lille.fr}.
+
+\section{Sous-section de vérification}
+Ce document teste les options \texttt{fontdir}, \texttt{logo},
+\texttt{coverlogo}, \texttt{logoheight}, les couleurs HTML et
+\texttt{linespread}.
+
+\end{document}

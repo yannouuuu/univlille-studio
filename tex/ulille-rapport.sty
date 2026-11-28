@@ -51,18 +51,35 @@
 \KOMAoptions{titlepage=firstiscover}
 \newlength{\gridwidth}
 \setlength{\gridwidth}{21cm/12}
-\titlehead{\pagecolor{BeigeSerein}%
+\colorlet{ULilleCoverFond}{BeigeSerein}
+\colorlet{ULilleCoverBloc}{BleuHorizon}
+\colorlet{ULilleCoverTexte}{BeigeSerein}
+\ulille@setcolor{ULilleCoverFond}{\ulille@coverfond}
+\ulille@setcolor{ULilleCoverBloc}{\ulille@coverbloc}
+\ulille@setcolor{ULilleCoverTexte}{\ulille@covertexte}
+\newcommand{\ulille@rapport@coverlogo}{%
+  \ifx\ulille@coverlogo\ulille@empty
+    \ifx\ulille@logo\ulille@empty
+      Logo.sans.baseline-Horizontal-RVB-Noir-sans.bordure.pdf%
+    \else
+      \ulille@logo
+    \fi
+  \else
+    \ulille@coverlogo
+  \fi
+}
+\titlehead{\pagecolor{ULilleCoverFond}%
   \begin{tikzpicture}[remember picture,overlay]
     \node[anchor=north east, inner sep=0pt, outer sep=0pt] at (current page.north east){%
-      \tikz \fill [fill=BleuHorizon] (0,0) rectangle  +(-11\gridwidth,-29.7cm+2\gridwidth);};
-    \node[anchor=south west, inner sep=0pt, outer xsep=\gridwidth, outer ysep=0.667\gridwidth] at (current page.south west){\includegraphics[height=0.667\gridwidth]{Logo.sans.baseline-Horizontal-RVB-Noir-sans.bordure.pdf}};
+      \tikz \fill [fill=ULilleCoverBloc] (0,0) rectangle  +(-11\gridwidth,-29.7cm+2\gridwidth);};
+    \node[anchor=south west, inner sep=0pt, outer xsep=\gridwidth, outer ysep=0.667\gridwidth] at (current page.south west){\includegraphics[height=0.667\gridwidth]{\ulille@rapport@coverlogo}};
  \end{tikzpicture}}
-\addtokomafont{subject}{\color{BeigeSerein}\raggedright\Huge}
-\addtokomafont{title}{\color{BeigeSerein}}
-\addtokomafont{author}{\color{BeigeSerein}}
-\addtokomafont{date}{\color{BeigeSerein}}
-\addtokomafont{dedication}{\color{BeigeSerein}}
-\addtokomafont{subject}{\color{BeigeSerein}}
+\addtokomafont{subject}{\color{ULilleCoverTexte}\raggedright\Huge}
+\addtokomafont{title}{\color{ULilleCoverTexte}}
+\addtokomafont{author}{\color{ULilleCoverTexte}}
+\addtokomafont{date}{\color{ULilleCoverTexte}}
+\addtokomafont{dedication}{\color{ULilleCoverTexte}}
+\addtokomafont{subject}{\color{ULilleCoverTexte}}
 \setkomafont{publishers}{\scriptsize}
 \publishers{%
   \begin{tikzpicture}[remember picture,overlay]
@@ -80,13 +97,21 @@
 %% Sections
 \KOMAoptions{headings=normal}
 \colorlet{ULilleStructure}{IndigoInclusif}
+\ulille@applycolors
 \addtokomafont{disposition}{\rmfamily\color{ULilleStructure}}
-\addtokomafont{part}{\color{BleuHorizon}}
-\addtokomafont{chapter}{\color{BleuHorizon}}
+\ifx\ulille@structure\ulille@empty
+  \addtokomafont{part}{\color{BleuHorizon}}
+  \addtokomafont{chapter}{\color{BleuHorizon}}
+  \addtokomafont{partentry}{\color{BleuHorizon}}
+  \addtokomafont{chapterentry}{\color{BleuHorizon}}
+\else
+  \addtokomafont{part}{\color{ULilleStructure}}
+  \addtokomafont{chapter}{\color{ULilleStructure}}
+  \addtokomafont{partentry}{\color{ULilleStructure}}
+  \addtokomafont{chapterentry}{\color{ULilleStructure}}
+\fi
 \addtokomafont{subsection}{\itshape}
 \addtokomafont{subsubsection}{\itshape}
-\addtokomafont{partentry}{\color{BleuHorizon}}
-\addtokomafont{chapterentry}{\color{BleuHorizon}}
 
 %% Texte courant
 \raggedright

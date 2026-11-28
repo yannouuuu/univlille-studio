@@ -1,0 +1,69 @@
+\NeedsTeXFormat{LaTeX2e}[1999/01/01]
+\ProvidesPackage{ulille-config}[2026/11/28 Configuration hooks for ULille Studio]
+
+% Outil non officiel, non affilié à l'Université de Lille.
+% Basé sur les styles LaTeX de Pierre Boulet (GPLv3).
+
+\RequirePackage{kvoptions}
+\SetupKeyvalOptions{
+  family=ulille,
+  prefix=ulille@
+}
+
+\DeclareStringOption[]{fontdir}
+\DeclareStringOption[]{logo}
+\DeclareStringOption[]{coverlogo}
+\DeclareStringOption[]{logoheight}
+\DeclareStringOption[]{fond}
+\DeclareStringOption[]{texte}
+\DeclareStringOption[]{structure}
+\DeclareStringOption[]{accent}
+\DeclareStringOption[]{surligneur}
+\DeclareStringOption[]{liens}
+\DeclareStringOption[]{coverfond}
+\DeclareStringOption[]{coverbloc}
+\DeclareStringOption[]{covertexte}
+\DeclareStringOption[]{mainfont}
+\DeclareStringOption[]{sansfont}
+\DeclareStringOption[]{linespread}
+
+\ProcessKeyvalOptions*
+
+% Normalise fontdir pour garantir un slash final lorsqu'il est non vide.
+\def\ulille@empty{}
+\def\ulille@checkslash#1#2\@nil{%
+  \ifx\ulille@empty#2\ulille@empty
+    \def\ulille@lastchar{#1}%
+  \else
+    \ulille@checkslash#2\@nil
+  \fi
+}
+\ifx\ulille@fontdir\ulille@empty\else
+  \expandafter\ulille@checkslash\ulille@fontdir\@nil
+  \def\ulille@slash{/}%
+  \ifx\ulille@lastchar\ulille@slash\else
+    \edef\ulille@fontdir{\ulille@fontdir/}%
+  \fi
+\fi
+
+% Utilitaire d'affectation de couleur : accepte un nom xcolor existant
+% (ex. BleuHorizon) ou un code hexadécimal HTML (ex. 5862ED).
+\newcommand{\ulille@setcolor}[2]{%
+  \ifx\ulille@empty#2\ulille@empty\else
+    \@ifundefined{\string\color@#2}{%
+      \definecolor{#1}{HTML}{#2}%
+    }{%
+      \colorlet{#1}{#2}%
+    }%
+  \fi
+}
+
+% Ré-applique les couleurs personnalisées non vides sur les rôles ULille.
+\newcommand{\ulille@applycolors}{%
+  \ulille@setcolor{ULilleFond}{\ulille@fond}%
+  \ulille@setcolor{ULilleCrayon}{\ulille@texte}%
+  \ulille@setcolor{ULilleStructure}{\ulille@structure}%
+  \ulille@setcolor{ULilleSecondaire}{\ulille@accent}%
+  \ulille@setcolor{ULilleSurligneur}{\ulille@surligneur}%
+  \ulille@setcolor{ULilleLiens}{\ulille@liens}%
+}

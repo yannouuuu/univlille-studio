@@ -1,0 +1,51 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "macos-core",
+      "displayName": "macOS Core Only (Clang 23)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-core",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "ULILLE_BUILD_STUDIO": "OFF",
+        "ULILLE_BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "macos-arm64",
+      "displayName": "macOS Apple Silicon (Studio + Core)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "ULILLE_BUILD_STUDIO": "ON",
+        "ULILLE_BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "windows-x64",
+      "displayName": "Windows x64 (MSYS2 CLANG64)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-win",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_BUILD_TYPE": "Release",
+        "ULILLE_BUILD_STUDIO": "ON",
+        "ULILLE_BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "linux-x64",
+      "displayName": "Linux Wayland x64 (Clang)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-linux",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_BUILD_TYPE": "Release",
+        "ULILLE_BUILD_STUDIO": "ON",
+        "ULILLE_BUILD_TESTS": "ON"
+      }
+    }
+  ]
+}

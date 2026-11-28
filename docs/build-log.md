@@ -43,3 +43,17 @@
 | `doc/exPrezULille.tex` | PASS (`exit=0`) | 1 763 659 o | PASS (`exit=0`) | 1 761 895 o |
 | `doc/exStyleULille.tex` (`fontdir=fonts`) | PASS (`exit=0`) | 28 498 o | PASS (`exit=0`) | 25 653 o |
 
+---
+
+## Phase 3 — Core C (`ulille_core` + `ulille-gen` CLI + `ctest`)
+
+- **Compilateur** : Homebrew Clang 23.1.5 (`-std=gnu2y -fdefer-ts`), zéro warning.
+- **Dépendances** : `cilo` (`35763eb6ec78994f7327eb688e31eaa208d4dada` via FetchContent), `cJSON` v1.7.19 (MIT), `miniz` 3.1.2 (MIT).
+- **Cibles construites** : `ulille_core`, `ulille-gen`, 5 suites `ctest` (`test_escape`, `test_state`, `test_generate`, `test_project_zip`, `test_platform`).
+
+### Vérifications
+
+- `ctest --test-dir app/build-core --output-on-failure` : **5/5 PASS (12,34 s)**, incluant export ZIP + extraction + recompilation Tectonic des 4 types (`rapport`, `lettre`, `compte-rendu`, `presentation`) en FR et EN.
+- `ulille-gen --compile` : vérifié avec succès sur `rapport`, `lettre`, `compte-rendu`, `presentation` et `--zip`.
+
+

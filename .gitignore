@@ -299,3 +299,12 @@ TSWLatexianTemp*
 # option is specified. Footnotes are the stored in a file with suffix Notes.bib.
 # Uncomment the next line to have this generated file ignored.
 #*Notes.bib
+
+## ULille Studio build & OS artifacts
+app/build*/
+app/out/
+build*/
+.DS_Store
+*.swp
+*.swo
+compile_commands.json

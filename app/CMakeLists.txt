@@ -119,3 +119,70 @@ if(ULILLE_BUILD_TESTS)
     add_test(NAME ${tname} COMMAND ${tname})
   endforeach()
 endif()
+
+if(ULILLE_BUILD_STUDIO)
+  set(CIVUE_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+  if(NOT TARGET civue::civue)
+    FetchContent_Declare(civue
+      GIT_REPOSITORY https://code.vexcited.com/ciko/civue.git
+      GIT_TAG 87966d6ba2c7c38ffadea97876affb6bd4d8d681
+      GIT_SHALLOW FALSE)
+    FetchContent_MakeAvailable(civue)
+  endif()
+
+  set(ULILLE_STUDIO_SOURCES
+    src/main.c
+    src/ui/design.c
+    src/ui/components.c
+    src/ui/sidebar.c
+    src/ui/shell.c
+    src/ui/step_document.c
+    src/ui/step_style.c
+    src/ui/step_content.c
+    src/ui/step_export.c
+    src/ui/preview.c
+    src/ui/snapshot.c)
+
+  add_executable(ulille-studio ${ULILLE_STUDIO_SOURCES})
+  target_link_libraries(ulille-studio PRIVATE ulille_core civue::civue)
+  target_compile_options(ulille-studio PRIVATE
+    -Wall -Wextra -Wshadow -Wno-unused-parameter)
+
+  civue_icons(ulille-studio
+    COLLECTIONS lucide=${CMAKE_CURRENT_SOURCE_DIR}/assets/icons
+    ICONS
+      lucide:panel-left
+      lucide:chevron-left
+      lucide:chevron-right
+      lucide:file-text
+      lucide:mail
+      lucide:clipboard-list
+      lucide:presentation
+      lucide:palette
+      lucide:type
+      lucide:layout-template
+      lucide:download
+      lucide:folder
+      lucide:refresh-cw
+      lucide:check
+      lucide:triangle-exclamation-point
+      lucide:sun
+      lucide:moon
+      lucide:external-link
+      lucide:copy
+      lucide:x
+      lucide:plus
+      lucide:trash
+      lucide:zoom-in
+      lucide:zoom-out
+      lucide:maximize-2
+      lucide:circle-question-mark
+      lucide:info
+      lucide:minus)
+
+  if(UNIX AND NOT APPLE)
+    set_target_properties(ulille-studio PROPERTIES
+      BUILD_RPATH "$ORIGIN"
+      INSTALL_RPATH "$ORIGIN")
+  endif()
+endif()

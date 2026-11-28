@@ -56,4 +56,14 @@
 - `ctest --test-dir app/build-core --output-on-failure` : **5/5 PASS (12,34 s)**, incluant export ZIP + extraction + recompilation Tectonic des 4 types (`rapport`, `lettre`, `compte-rendu`, `presentation`) en FR et EN.
 - `ulille-gen --compile` : vérifié avec succès sur `rapport`, `lettre`, `compte-rendu`, `presentation` et `--zip`.
 
+---
+
+## Phase 4 — Interface native civue (SakaniUI + Lucide)
+
+- **Cible** : `ulille-studio` liée à `civue::civue` (`87966d6ba2c7c38ffadea97876affb6bd4d8d681`) et `ulille_core`, zéro warning sous Clang 23.1.5.
+- **Icônes** : 28 SVG locaux officiels Lucide `1.83.0` dans `app/assets/icons/` (licence ISC/MIT), intégrés via `civue_icons(... COLLECTIONS lucide=...)` sans appel réseau au build.
+- **Design system (`app/src/ui/design.c`)** : tokens sémantiques traduits de SakaniUI avec la palette ULille (clair `#F7F5F2`/`#FFFFFF`/`#1E1E1E`, sombre `#000037`/`#0B0B4A`/`#FAF0E1`), typographie Marianne Bold enregistrée en face d'affichage, animations `cubic-bezier(0.22, 1, 0.36, 1)` (100/150/220/320 ms) respectant `ui->reduce_motion`.
+- **Vérification visuelle** : mode headless `--snapshot-dir` vérifié sur les 4 étapes, le thème sombre et la barre latérale repliée.
+
+
 

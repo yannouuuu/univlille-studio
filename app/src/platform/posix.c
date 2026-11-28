@@ -383,9 +383,12 @@ bool ul_spawn(const UlSpawnOpts *opts, UlSpawnResult *res) {
   posix_spawn_file_actions_addclose(&actions, pipefd[1]);
   if (opts->cwd && opts->cwd[0]) {
 #if defined(__APPLE__)
+  #if defined(ULILLE_HAS_SPAWN_ADDCHDIR)
     if (__builtin_available(macOS 26.0, *)) {
       posix_spawn_file_actions_addchdir(&actions, opts->cwd);
-    } else {
+    } else
+  #endif
+    {
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
       posix_spawn_file_actions_addchdir_np(&actions, opts->cwd);

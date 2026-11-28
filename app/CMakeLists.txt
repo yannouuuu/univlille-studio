@@ -132,6 +132,8 @@ if(ULILLE_BUILD_STUDIO)
 
   set(ULILLE_STUDIO_SOURCES
     src/main.c
+    src/build/job.c
+    src/preview/pdfium.c
     src/ui/design.c
     src/ui/components.c
     src/ui/sidebar.c
@@ -147,6 +149,15 @@ if(ULILLE_BUILD_STUDIO)
   target_link_libraries(ulille-studio PRIVATE ulille_core civue::civue)
   target_compile_options(ulille-studio PRIVATE
     -Wall -Wextra -Wshadow -Wno-unused-parameter)
+
+  include(cmake/pdfium.cmake)
+  ulille_attach_pdfium(ulille-studio)
+
+  if(APPLE)
+    set_target_properties(ulille-studio PROPERTIES
+      BUILD_RPATH "@executable_path;@executable_path/../Frameworks"
+      INSTALL_RPATH "@executable_path;@executable_path/../Frameworks")
+  endif()
 
   civue_icons(ulille-studio
     COLLECTIONS lucide=${CMAKE_CURRENT_SOURCE_DIR}/assets/icons

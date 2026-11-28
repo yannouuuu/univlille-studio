@@ -5,6 +5,8 @@
 
 #include <civue/dsl.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 static void handle_keyboard_navigation(civue_ui *ui, UlApp *app) {
   if (civue_key_pressed(ui, CIVUE_KEY_ESCAPE)) {
@@ -164,6 +166,41 @@ static void draw_topbar(civue_ui *ui, UlApp *app) {
 }
 
 void ul_shell_draw(civue_ui *ui, UlApp *app) {
+  /* Synchronisation non bloquante des workers build & PDFium */
+  if (app->builder) {
+    UlBuildSnapshot bs = ul_build_manager_poll(app->builder);
+    app->build_status = bs.status;
+    app->compiler_missing = (bs.status == UL_BUILD_NO_COMPILER);
+    if (bs.summary[0]) {
+      snprintf(app->compiler_summary, sizeof(app->compiler_summary), "%s", bs.summary);
+    }
+    if (bs.log) {
+      free(app->compiler_log);
+      app->compiler_log = bs.log;
+    }
+    if (bs.pdf_path[0]) {
+      snprintf(app->current_pdf_path, sizeof(app->current_pdf_path), "%s", bs.pdf_path);
+    }
+    if (bs.pdf_updated && bs.pdf_bytes && bs.pdf_len > 0) {
+      free(app->current_pdf_bytes);
+      app->current_pdf_bytes = bs.pdf_bytes;
+      app->current_pdf_len = bs.pdf_len;
+      if (app->pdf && ul_pdf_viewer_is_available(app->pdf)) {
+        ul_pdf_viewer_set_pdf(app->pdf, app->current_pdf_bytes, app->current_pdf_len,
+                              app->preview_page, 1400);
+      }
+    } else {
+      free(bs.pdf_bytes);
+    }
+  }
+  if (app->pdf) {
+    app->pdf_view = ul_pdf_viewer_poll(app->pdf, ui);
+    app->pdfium_missing = !app->pdf_view.available;
+    if (app->pdf_view.page_count > 0 && app->preview_page >= app->pdf_view.page_count) {
+      app->preview_page = app->pdf_view.page_count - 1;
+    }
+  }
+
   app->design = ul_design_of(app->core.dark_mode);
   ui->appearance = app->core.dark_mode ? CIVUE_APPEARANCE_DARK : CIVUE_APPEARANCE_LIGHT;
   ui->scrollbars = ul_scrollbar_look();
@@ -224,6 +261,41 @@ void ul_shell_draw(civue_ui *ui, UlApp *app) {
   }
 
   draw_help_modal(ui, app);
+  if (app->log_drawer_open) {
+    float alpha = ul_anim_ease_out_from(ui, id("log-alpha"), 0.0f, 1.0f, UL_MOTION_BASE);
+    overlay() {
+      faded(alpha) {
+        div(key(id("log-backdrop")), absolute, inset(0), flex, items_center, justify_center,
+            bg(civue_hexa(0x00000066))) {
+          if (button().activated) app->log_drawer_open = false;
+          div(key(id("log-card")), flex, flex_col, gap(3), w(px(680)), h(px(460)),
+              p(5), rounded(xl), bg(d->bg_surface), border(1), border_color(d->border_default),
+              shadow(lg)) {
+            (void)civue_interact(ui, id("log-card-box"), here(), CIVUE_SENSE_CLICK);
+            div(flex, flex_row, items_center, justify_between, w(full)) {
+              text("Journal de compilation LaTeX", text_size(px(UL_TEXT_LG)),
+                   font_weight(semibold), text_color(d->fg_default));
+              if (ul_icon_btn(ui, app, id("log-close"), CIVUE_ICON(lucide, x),
+                              "Fermer (Échap)", false, false)) {
+                app->log_drawer_open = false;
+              }
+            }
+            div(key(id("log-scroll")), flex, flex_col, flex_1, w(full), p(3),
+                rounded(md), bg(d->bg_subtle), overflow_y_scroll) {
+              text(app->compiler_log ? app->compiler_log : "Aucun journal disponible.",
+                   text_size(px(UL_TEXT_XS)), font_mono, text_color(d->fg_default));
+            }
+            div(flex, flex_row, justify_end, gap(2), w(full)) {
+              if (ul_btn(ui, app, id("log-ok"), "Fermer", UINT16_MAX,
+                         UL_BTN_PRIMARY, false)) {
+                app->log_drawer_open = false;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
   ul_toast_draw(ui, app);
   handle_keyboard_navigation(ui, app);
 }

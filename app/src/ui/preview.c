@@ -45,9 +45,8 @@ static void draw_synthetic_preview(civue_ui *ui, UlApp *app, civue_rect page_r) 
     civue_draw_text(ui, b_au, civue_v2(bloc.x0 + 36.0, bloc.y0 + 190.0),
                     civue_alpha(c_ctexte, 0.85f));
 
-    civue_color foot_c = d->brand_bleu_horizon;
     civue_text(ui, "Université de Lille", ts_foot,
-               civue_v2(page_r.x0 + gw, page_r.y1 - gw * 1.1), foot_c);
+               civue_v2(page_r.x0 + gw, page_r.y1 - gw * 1.1), d->brand_bleu_horizon);
   } else if (p->doc_type == UL_DOC_PRESENTATION) {
     bool dark_title = (s->beamer_theme != UL_BEAMER_PROJET);
     civue_color slide_bg = dark_title ? d->brand_bleu_horizon : c_fond;
@@ -88,6 +87,8 @@ static void draw_synthetic_preview(civue_ui *ui, UlApp *app, civue_rect page_r) 
 
 void ul_preview_draw(civue_ui *ui, UlApp *app, [[maybe_unused]] civue_rect r) {
   const UlDesign *d = &app->design;
+  const UlPdfViewState *pv = &app->pdf_view;
+  bool has_tex = (pv->available && pv->has_document && pv->current_tex != 0);
   bool is_16_9 = (app->core.project.doc_type == UL_DOC_PRESENTATION);
 
   div(flex, flex_col, size(full), bg(d->bg_subtle)) {
@@ -97,9 +98,31 @@ void ul_preview_draw(civue_ui *ui, UlApp *app, [[maybe_unused]] civue_rect r) {
       div(flex, flex_row, items_center, gap(2)) {
         text("Aperçu", text_size(px(UL_TEXT_SM)), font_weight(semibold),
              text_color(d->fg_default));
-        div(px(2), py(0p5), rounded(full), bg(d->bg_subtle)) {
-          text(app->pdf ? "PDFium" : "Aperçu maquette", text_size(px(UL_TEXT_XS)),
-               text_color(d->fg_muted));
+
+        if (pv->page_count > 0) {
+          if (ul_icon_btn(ui, app, id("pv-prev-page"), CIVUE_ICON(lucide, chevron_left),
+                          "Page précédente", false, app->preview_page <= 0)) {
+            if (app->preview_page > 0) {
+              app->preview_page--;
+              ul_pdf_viewer_request_page(app->pdf, app->preview_page, 1400);
+            }
+          }
+          char pbuf[32];
+          snprintf(pbuf, sizeof(pbuf), "%d / %d", app->preview_page + 1, pv->page_count);
+          text(pbuf, text_size(px(UL_TEXT_XS)), font_weight(medium),
+               text_color(d->fg_muted), tabular_nums);
+          if (ul_icon_btn(ui, app, id("pv-next-page"), CIVUE_ICON(lucide, chevron_right),
+                          "Page suivante", false, app->preview_page + 1 >= pv->page_count)) {
+            if (app->preview_page + 1 < pv->page_count) {
+              app->preview_page++;
+              ul_pdf_viewer_request_page(app->pdf, app->preview_page, 1400);
+            }
+          }
+        } else {
+          div(px(2), py(0p5), rounded(full), bg(d->bg_subtle)) {
+            text(pv->available ? "PDFium" : "PDFium absent", text_size(px(UL_TEXT_XS)),
+                 text_color(d->fg_muted));
+          }
         }
       }
 
@@ -122,10 +145,39 @@ void ul_preview_draw(civue_ui *ui, UlApp *app, [[maybe_unused]] civue_rect r) {
           if (app->preview_zoom > 2.0f) app->preview_zoom = 2.0f;
         }
         if (ul_icon_btn(ui, app, id("pv-refresh"), CIVUE_ICON(lucide, refresh_cw),
-                        "Recompiler le document", false, false)) {
-          ul_app_mark_dirty(app);
-          ul_app_toast(app, "Aperçu actualisé.", false);
+                        "Recompiler maintenant", false, app->compiler_missing)) {
+          app->revision++;
+          if (app->builder) {
+            ul_build_manager_request(app->builder, &app->core.project, app->revision, true);
+          }
         }
+        if (app->compiler_log && app->compiler_log[0]) {
+          if (ul_icon_btn(ui, app, id("pv-log"), CIVUE_ICON(lucide, file_text),
+                          "Afficher le journal LaTeX", app->log_drawer_open, false)) {
+            app->log_drawer_open = !app->log_drawer_open;
+          }
+        }
+      }
+    }
+
+    /* Bandeaux d'avertissement / erreur si necessaire */
+    if (app->build_status == UL_BUILD_ERROR) {
+      div(px(4), pt(3), w(full)) {
+        ul_alert_banner(ui, d, UL_ALERT_DANGER,
+                        "Erreur de compilation LaTeX",
+                        app->compiler_summary[0] ? app->compiler_summary : "Consultez le journal.");
+      }
+    } else if (app->compiler_missing) {
+      div(px(4), pt(3), w(full)) {
+        ul_alert_banner(ui, d, UL_ALERT_WARNING,
+                        "Compilateur LaTeX absent",
+                        "Tectonic et LuaLaTeX n'ont pas été détectés. L'export dossier et ZIP reste disponible.");
+      }
+    } else if (app->pdfium_missing) {
+      div(px(4), pt(3), w(full)) {
+        ul_alert_banner(ui, d, UL_ALERT_INFO,
+                        "PDFium indisponible",
+                        "La bibliothèque PDFium est absente : la compilation PDF et l'export restent actifs.");
       }
     }
 
@@ -137,7 +189,8 @@ void ul_preview_draw(civue_ui *ui, UlApp *app, [[maybe_unused]] civue_rect r) {
       if (avail_w < 120.0) avail_w = 120.0;
       if (avail_h < 120.0) avail_h = 120.0;
 
-      double aspect = is_16_9 ? (16.0 / 9.0) : (210.0 / 297.0);
+      double aspect = has_tex ? (double)pv->page_aspect
+          : (is_16_9 ? (16.0 / 9.0) : (210.0 / 297.0));
       double pw = avail_h * aspect;
       double ph = avail_h;
       if (pw > avail_w) {
@@ -155,16 +208,33 @@ void ul_preview_draw(civue_ui *ui, UlApp *app, [[maybe_unused]] civue_rect r) {
           area.x0 + (civue_rect_w(area) - pw) * 0.5,
           area.y0 + (civue_rect_h(area) - ph) * 0.5,
           pw, ph);
-      draw_synthetic_preview(ui, app, page_r);
+
+      if (has_tex) {
+        ul_draw_shadow_md(ui, d, page_r, UL_RADIUS_SM);
+        civue_fill(ui, page_r, d->brand_white, UL_RADIUS_SM);
+        const float uv[4] = {0.0f, 0.0f, 1.0f, 1.0f};
+        if (pv->prev_tex && pv->crossfade < 0.999f) {
+          civue_image(ui, pv->prev_tex, page_r, uv, 1.0f - pv->crossfade, UL_RADIUS_SM, false);
+        }
+        civue_image(ui, pv->current_tex, page_r, uv, pv->crossfade, UL_RADIUS_SM, false);
+      } else {
+        draw_synthetic_preview(ui, app, page_r);
+      }
     }
 
     /* Barre d'etat discrete en bas */
     div(flex, flex_row, items_center, justify_between, w(full), h(px(32)),
         px(4), bg(d->bg_surface), border_t(1), border_color(d->border_subtle)) {
       div(flex, flex_row, items_center, gap(2)) {
-        div(size(px(8)), rounded(full), bg(d->success_fg)) {}
-        text(app->compiler_summary[0] ? app->compiler_summary : "Maquette prête",
-             text_size(px(UL_TEXT_XS)), text_color(d->fg_muted));
+        civue_color dot_c = d->success_fg;
+        if (app->build_status == UL_BUILD_ERROR) dot_c = d->danger_solid;
+        else if (app->build_status == UL_BUILD_NO_COMPILER) dot_c = d->warning_fg;
+        else if (app->build_status == UL_BUILD_RUNNING || app->build_status == UL_BUILD_QUEUED) {
+          dot_c = d->accent_default;
+        }
+        div(size(px(8)), rounded(full), bg(dot_c)) {}
+        text(app->compiler_summary[0] ? app->compiler_summary : "Aperçu prêt",
+             text_size(px(UL_TEXT_XS)), text_color(d->fg_muted), truncate);
       }
       char zbuf[32];
       snprintf(zbuf, sizeof(zbuf), "%s · %s",

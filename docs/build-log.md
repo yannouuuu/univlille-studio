@@ -65,5 +65,18 @@
 - **Design system (`app/src/ui/design.c`)** : tokens sémantiques traduits de SakaniUI avec la palette ULille (clair `#F7F5F2`/`#FFFFFF`/`#1E1E1E`, sombre `#000037`/`#0B0B4A`/`#FAF0E1`), typographie Marianne Bold enregistrée en face d'affichage, animations `cubic-bezier(0.22, 1, 0.36, 1)` (100/150/220/320 ms) respectant `ui->reduce_motion`.
 - **Vérification visuelle** : mode headless `--snapshot-dir` vérifié sur les 4 étapes, le thème sombre et la barre latérale repliée.
 
+---
+
+## Phase 5 — Aperçu PDFium & jobs Tectonic asynchrones
+
+- **PDFium** : release `chromium/8179` (`app/cmake/pdfium.cmake`), `libpdfium.dylib` (7,2 Mio) copiée à côté de `ulille-studio`, chargée dynamiquement par `ul_dlopen`/`ul_dlsym` (`app/src/preview/pdfium.c`).
+- **Rendu & animations** : rendu BGRA sur worker thread, conversion en RGBA8 prémultiplié pour `civue_gfx_upload_image`, crossfade 320 ms sans flash blanc, réveil UI via `civue_window_wake`.
+- **Compilation asynchrone** : `app/src/build/job.c` avec worker thread, debounce 450 ms, annulation de révisions obsolètes, repli vers LuaLaTeX si Tectonic absent.
+- **Vérifications** :
+  - `--build-test` : `done=1 frames=162 status=3 pages=4 tex=1 alloc=1 freed=0`, rendu PDF réel vérifié par capture.
+  - `--build-error-test` : `ok=0 summary="! Undefined control sequence." log_len=937`, aucun crash.
+  - `ULILLE_DISABLE_PDFIUM=1` : repli propre sans crash (`done=1`).
+
+
 
 

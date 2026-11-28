@@ -1,12 +1,11 @@
 #ifndef ULILLE_UI_APP_H
 #define ULILLE_UI_APP_H
 
+#include "build/job.h"
+#include "preview/pdfium.h"
 #include "studio.h"
 #include "ui/design.h"
 #include <civue/civue.h>
-
-typedef struct UlBuildManager UlBuildManager;
-typedef struct UlPdfViewer UlPdfViewer;
 
 typedef struct {
   char message[256];
@@ -39,9 +38,11 @@ typedef struct {
   char last_export_dir[4096];
   bool export_in_progress;
 
-  /* Sous-systemes Phase 5 (NULL en Phase 4) */
+  /* Compilation asynchrone et apercu PDFium */
   UlBuildManager *builder;
   UlPdfViewer *pdf;
+  UlBuildStatus build_status;
+  UlPdfViewState pdf_view;
   float preview_zoom;
   bool preview_fit;
   int preview_page;
@@ -52,6 +53,8 @@ typedef struct {
   char compiler_summary[256];
   char *compiler_log;
   char current_pdf_path[4096];
+  uint8_t *current_pdf_bytes;
+  size_t current_pdf_len;
 
   /* Navigation clavier */
   civue_id focus_ring_ids[128];

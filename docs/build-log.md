@@ -92,6 +92,21 @@
   - `--export-test` : `tectonic=PASS`, `lualatex=PASS`, `persist=PASS`.
   - `--build-test` et `--build-error-test` : PASS.
 
+---
+
+## Phase 7 — Packaging & CI multi-plateforme
+
+- **Scripts de packaging** :
+  - `scripts/package-macos.sh` : bundle `ULille Studio.app` (avec `Info.plist`, `libpdfium.dylib`, `ulille-gen`, `assets/{tex,img,fonts,LICENSE}`) et archive ZIP via `ditto --norsrc`.
+  - `scripts/package-windows.ps1` : staging Windows portable (`ulille-studio.exe`, `ulille-gen.exe`, `pdfium.dll`, DLL runtime MSYS2 CLANG64, `assets/`).
+  - `scripts/package-linux.sh` : archive `.tar.gz` avec `libpdfium.so`, lanceur `ulille-studio.sh` et `assets/`.
+- **Matrice GitHub Actions (`.github/workflows/ci.yml`)** :
+  - Run vérifié vert sur `main` : <https://github.com/yannouuuu/univlille-studio/actions/runs/46192244982> (commit `344af8f`).
+  - `macOS Apple Silicon` (`macos-15`, LLVM/Clang, `ctest`, CLI + headless `--snapshot-dir`/`--build-test`/`--build-error-test`/`--export-test`) : PASS (2m25s) -> `ULille-Studio-1.0.0-macos-arm64.zip` (11 Mio).
+  - `Windows x64 (MSYS2 CLANG64)` (Clang 23.1.6, `ctest` 5/5, CLI + headless + packaging) : PASS (2m27s) -> `ULille-Studio-1.0.0-windows-x64.zip` (13 078 190 octets).
+  - `Linux Wayland x64 (best-effort)` (Ubuntu 24.04 + Clang 22, `ctest`, CLI + `--snapshot-dir` + `--export-test`) : PASS (2m29s) -> `ULille-Studio-1.0.0-linux-x64.tar.gz` (12 Mio).
+
+
 
 
 

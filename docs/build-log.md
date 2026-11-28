@@ -122,6 +122,29 @@
   - Audit propre : aucun `system()`, aucun chemin absolu codé en dur, tokens visuels centralisés dans `app/src/ui/design.c`, `PROMPT.md` conservé non suivi.
 - **Documentation produite** : `README`, `LISEZMOI`, `THIRD_PARTY.md`, `app/README.md`, `docs/HANDOFF.md`, prête pour le tag `v1.0.0`.
 
+---
+
+## Refonte UI native par plateforme
+
+- **Pont C99 partagé (`app/src/capi/ulille_capi.{h,c}`)** :
+  - Ajout de `ulille_capi` (statique), `ulille_core_shared` (`ulille_core.dll` / `.dylib` / `.so`) et du test `test_capi` dans `app/CMakeLists.txt`.
+  - Correction de la désérialisation JSON (`app/src/io/json.c`) pour les listes vides de chapitres/sections/diapositives.
+  - Garde `__builtin_available(macOS 26.0, *)` + `ULILLE_HAS_SPAWN_ADDCHDIR` dans `app/src/platform/posix.c` pour compiler sans avertissement sur Xcode 16 (macOS 15 SDK) comme Xcode 27 (macOS 27 SDK).
+- **macOS (`app/macos/Sources/ULilleStudioMac/`)** :
+  - Interface native SwiftUI **Liquid Glass** (`.glassEffect()`, `GlassEffectContainer`, `.buttonStyle(.glass)` / `.glassProminent`, sidebar flottante, `PDFKit.PDFView` avec capsule HUD flottante), script `scripts/build-macos-swift.sh` et `scripts/package-macos.sh`.
+  - Captures vérifiées dans `docs/screenshots/macos/` (`macos-document-pdf.png`, `macos-style.png`, `macos-content.png`, `macos-export.png`, `macos-dark-style.png`) après audit visuel et correction du contraste HUD / sidebar.
+- **Linux (`app/src/ui/`)** :
+  - Refonte **ShadCN UI** sur `civue` inspirée de `quarrel/quarrel` : cadre `#171717` / `#F5F5F5` + panneau principal arrondi `#0A0A0A` / `#FFFFFF`, breadcrumb + badge sans point médian, boutons `36 px` `rounded(lg)`, switches `32×18 px`.
+  - Vérifications headless : `ctest` 6/6 PASS (15,14 s), captures `docs/screenshots/linux-shadcn/*.png`, `--build-test`, `--build-error-test`, `--export-test` PASS.
+- **Windows (`app/windows/ULilleStudio.WinUI/`)** :
+  - Application native **WinUI 3** (.NET 8 + Windows App SDK 1.7, `MicaBackdrop`, `ColorPicker`, `Windows.Data.Pdf.PdfDocument`, P/Invoke `ulille_core.dll`) et `scripts/package-windows.ps1`.
+- **CI GitHub Actions multi-plateforme vérifiée verte** :
+  - Run complet : <https://github.com/yannouuuu/univlille-studio/actions/runs/46199949004> (commit `78a36c2`).
+  - `Windows x64 (MSYS2 CLANG64)` : PASS (3m54s, `ulille_core.dll` + `ctest` 6/6 + `dotnet publish` WinUI 3 + packaging).
+  - `macOS Apple Silicon` : PASS (2m41s, `ctest` 6/6 + SwiftUI Liquid Glass + `--capture-demo` + packaging).
+  - `Linux Wayland x64 (best-effort)` : PASS (2m50s, ShadCN `civue` + `ctest` 6/6 + headless checks + packaging).
+
+
 
 
 

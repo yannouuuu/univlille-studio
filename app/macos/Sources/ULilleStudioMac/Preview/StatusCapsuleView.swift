@@ -36,13 +36,10 @@ struct StatusCapsuleView: View {
   }
 
   private func capsuleContainer<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-    ULGlassContainer(spacing: 8) {
-      content()
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .ulGlassCapsule(interactive: true)
-        .shadow(color: .black.opacity(0.14), radius: 12, y: 5)
-    }
-    .padding(.bottom, 18)
+    content()
+      .padding(.horizontal, 14)
+      .padding(.vertical, 8)
+      .ulGlassCapsule(interactive: true)
+      .padding(.bottom, 18)
   }
 }

@@ -13,23 +13,14 @@ extension View {
       }()
       self.glassEffect(base, in: .capsule)
     } else {
-      self.background(.regularMaterial, in: .capsule)
-    }
-    #else
-    self.background(.regularMaterial, in: .capsule)
-    #endif
-  }
-
-  @ViewBuilder
-  func ulBackgroundExtension() -> some View {
-    #if compiler(>=6.2)
-    if #available(macOS 26.0, *) {
-      self.backgroundExtensionEffect()
-    } else {
       self
+        .background(.regularMaterial, in: .capsule)
+        .shadow(color: .black.opacity(0.14), radius: 12, y: 5)
     }
     #else
     self
+      .background(.regularMaterial, in: .capsule)
+      .shadow(color: .black.opacity(0.14), radius: 12, y: 5)
     #endif
   }
 

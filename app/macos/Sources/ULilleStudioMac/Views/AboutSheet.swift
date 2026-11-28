@@ -50,7 +50,7 @@ struct AboutSheet: View {
           Spacer()
           Button("Fermer", action: dismiss.callAsFunction)
             .keyboardShortcut(.cancelAction)
-            .ulGlassButton(.prominent)
+            .buttonStyle(.borderedProminent)
             .tint(ULBrand.indigo)
         }
       }

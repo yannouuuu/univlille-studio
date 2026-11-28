@@ -11,7 +11,6 @@ struct ContentView: View {
     } detail: {
       PDFPreviewPane(model: model)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .ulBackgroundExtension()
     }
     .navigationSplitViewStyle(.balanced)
     .inspector(isPresented: $model.showInspector) {
@@ -21,8 +20,8 @@ struct ContentView: View {
     .navigationTitle(model.docType.title)
     .navigationSubtitle(model.step.title)
     .toolbar {
-      ToolbarItemGroup(placement: .principal) {
-        if model.pageCount > 0 {
+      if model.pageCount > 0 {
+        ToolbarItemGroup(placement: .principal) {
           Button("Page précédente", systemImage: "chevron.left", action: model.previousPage)
             .disabled(model.currentPageIndex <= 0)
 
@@ -35,7 +34,9 @@ struct ContentView: View {
           Button("Page suivante", systemImage: "chevron.right", action: model.nextPage)
             .disabled(model.currentPageIndex + 1 >= model.pageCount)
         }
+      }
 
+      ToolbarItemGroup(placement: .primaryAction) {
         Button("Réduire", systemImage: "minus.magnifyingglass", action: model.zoomOut)
 
         Button(
@@ -53,9 +54,36 @@ struct ContentView: View {
           .help("Recompiler le PDF (⌘R)")
       }
 
-      ToolbarItem(placement: .primaryAction) {
-        CompileToolbarIndicator(model: model)
+      if case .compiling = model.compileState {
+        #if compiler(>=6.2)
+        if #available(macOS 26.0, *) {
+          ToolbarSpacer(.fixed, placement: .primaryAction)
+        }
+        #endif
+        ToolbarItem(placement: .primaryAction) {
+          ProgressView()
+            .controlSize(.small)
+            .help("Compilation LaTeX en cours…")
+        }
+        .ulHiddenSharedBackground()
+      } else if case let .error(summary) = model.compileState {
+        #if compiler(>=6.2)
+        if #available(macOS 26.0, *) {
+          ToolbarSpacer(.fixed, placement: .primaryAction)
+        }
+        #endif
+        ToolbarItem(placement: .primaryAction) {
+          Button("Erreur LaTeX", systemImage: "exclamationmark.triangle.fill", action: model.openLogSheet)
+            .tint(.red)
+            .help(summary)
+        }
       }
+
+      #if compiler(>=6.2)
+      if #available(macOS 26.0, *) {
+        ToolbarSpacer(.fixed, placement: .primaryAction)
+      }
+      #endif
 
       ToolbarItem(placement: .primaryAction) {
         Button(
@@ -66,15 +94,24 @@ struct ContentView: View {
         .help("Basculer clair / sombre (⌘⇧D)")
       }
 
-      ToolbarItem(placement: .primaryAction) {
-        Button(action: model.exportZIPInteractive) {
-          Label("Exporter ZIP", systemImage: "square.and.arrow.up")
-            .labelStyle(.titleAndIcon)
-        }
-        .ulGlassButton(.prominent)
-        .tint(ULBrand.indigo)
-        .help("Exporter l'archive Overleaf (⌘E)")
+      #if compiler(>=6.2)
+      if #available(macOS 26.0, *) {
+        ToolbarSpacer(.fixed, placement: .primaryAction)
       }
+      #endif
+
+      ToolbarItem(placement: .primaryAction) {
+        Button("Exporter", systemImage: "square.and.arrow.up", action: model.exportZIPInteractive)
+          .ulGlassButton(.prominent)
+          .tint(ULBrand.indigo)
+          .help("Exporter l'archive Overleaf (⌘E)")
+      }
+
+      #if compiler(>=6.2)
+      if #available(macOS 26.0, *) {
+        ToolbarSpacer(.fixed, placement: .primaryAction)
+      }
+      #endif
 
       ToolbarItem(placement: .primaryAction) {
         Button("Inspecteur", systemImage: "sidebar.trailing", action: model.toggleInspector)

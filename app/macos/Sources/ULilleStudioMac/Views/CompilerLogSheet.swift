@@ -12,10 +12,10 @@ struct CompilerLogSheet: View {
           .font(.headline)
         Spacer()
         Button("Copier", action: onCopy)
-          .ulGlassButton(.regular)
+          .buttonStyle(.bordered)
         Button("Fermer", action: dismiss.callAsFunction)
           .keyboardShortcut(.cancelAction)
-          .ulGlassButton(.prominent)
+          .buttonStyle(.borderedProminent)
           .tint(ULBrand.indigo)
       }
 

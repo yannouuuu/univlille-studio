@@ -130,10 +130,16 @@ final class ProjectModel {
     let box = StudioHandleBox(assetsPath: resolved)
     self.handleBox = box
     self.compiler = LatexCompiler(handleBox: box)
-    if restorePersisted {
-      _ = ulc_persist_load(handle)
-    }
+    let loaded = restorePersisted ? ulc_persist_load(handle) : false
     reloadFromC()
+    if !loaded && restorePersisted {
+      let isSystemDark = NSApplication.shared.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+      state.ui.dark_mode = isSystemDark
+      lastSyncedState.ui.dark_mode = isSystemDark
+    }
+    if restorePersisted {
+      syncWindowAppearance()
+    }
     ULFontLoader.registerBundledFonts(assetsRoot: assetsRoot)
   }
 
@@ -165,6 +171,9 @@ final class ProjectModel {
     lastSyncedState = decoded
     state = decoded
     isSyncingFromC = false
+    if !snapshotRasterMode {
+      syncWindowAppearance()
+    }
   }
 
   func reloadValidationFromC() {
@@ -255,7 +264,14 @@ final class ProjectModel {
 
   func toggleDarkMode() {
     state.ui.dark_mode.toggle()
+    syncWindowAppearance()
     commitChanges(recompile: false)
+  }
+
+  func syncWindowAppearance() {
+    NSApplication.shared.appearance = NSAppearance(
+      named: state.ui.dark_mode ? .darkAqua : .aqua
+    )
   }
 
   // MARK: - Navigation & View Actions

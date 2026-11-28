@@ -29,7 +29,10 @@ struct StudioSidebarView: View {
                   .accessibilityHidden(true)
               }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
           }
+          .buttonStyle(.plain)
           .accessibilityAddTraits(selected ? .isSelected : [])
         }
       }
@@ -45,11 +48,24 @@ struct StudioSidebarView: View {
               .font(.caption)
               .foregroundStyle(.secondary)
           }
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .contentShape(.rect)
         }
+        .buttonStyle(.plain)
 
-        Button("Réinitialiser le gabarit", systemImage: "arrow.counterclockwise", action: model.resetCurrentContent)
+        Button(action: model.resetCurrentContent) {
+          Label("Réinitialiser le gabarit", systemImage: "arrow.counterclockwise")
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
 
-        Button("À propos", systemImage: "info.circle", action: model.openAboutSheet)
+        Button(action: model.openAboutSheet) {
+          Label("À propos", systemImage: "info.circle")
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
       }
     }
     .listStyle(.sidebar)

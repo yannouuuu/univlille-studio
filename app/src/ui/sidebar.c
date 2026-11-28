@@ -34,13 +34,13 @@ static void draw_step_item(civue_ui *ui, UlApp *app, int index, bool collapsed,
           active ? 1.0f : 0.0f, UL_MOTION_BASE);
 
       if (act_t > 0.02f) {
-        if (active) ul_draw_shadow_xs(ui, d, row_r, UL_RADIUS_MD);
         civue_color pill = d->dark ? d->bg_muted : d->bg_surface;
-        civue_fill(ui, row_r, civue_alpha(pill, act_t), UL_RADIUS_MD);
+        civue_fill_stroke(ui, row_r, civue_alpha(pill, act_t),
+                          civue_alpha(d->border_subtle, act_t), 1.0f, UL_RADIUS_MD);
         /* Barre d'accent verticale a gauche */
         civue_rect bar = civue_rect_xywh(row_r.x0 + 1.0, row_r.y0 + 8.0,
                                          3.0, civue_rect_h(row_r) - 16.0);
-        civue_fill(ui, bar, civue_alpha(d->accent_default, act_t), UL_RADIUS_FULL);
+        civue_fill(ui, bar, civue_alpha(d->brand_indigo, act_t), UL_RADIUS_FULL);
       } else if (hov_t > 0.02f) {
         civue_fill(ui, row_r, civue_alpha(d->bg_hover, hov_t), UL_RADIUS_MD);
       }
@@ -50,9 +50,9 @@ static void draw_step_item(civue_ui *ui, UlApp *app, int index, bool collapsed,
       }
 
       /* Cercle numero / coche */
-      civue_color badge_bg = active ? d->accent_default
+      civue_color badge_bg = active ? d->brand_indigo
           : (completed ? d->success_fg : d->bg_muted);
-      civue_color badge_fg = (active || completed) ? d->accent_fg : d->fg_muted;
+      civue_color badge_fg = (active || completed) ? d->brand_white : d->fg_muted;
 
       div(flex, items_center, justify_center, size(px(22)), rounded(full), bg(badge_bg)) {
         if (completed) {
@@ -109,8 +109,8 @@ void ul_sidebar_draw(civue_ui *ui, UlApp *app, civue_rect r) {
   if (label_alpha > 1.0f) label_alpha = 1.0f;
 
   div(flex, flex_col, justify_between, w(px(anim_w)), h(full),
-      bg(d->bg_subtle), border_r(1), border_color(d->border_subtle),
-      px(px(collapsed ? 8.0f : 16.0f)), py(4), overflow_hidden) {
+      bg(d->bg_frame),
+      px(px(collapsed ? 8.0f : 14.0f)), py(4), overflow_hidden) {
 
     /* Haut : Wordmark + Universite + 4 etapes */
     div(flex, flex_col, gap(4), w(full)) {
@@ -128,9 +128,9 @@ void ul_sidebar_draw(civue_ui *ui, UlApp *app, civue_rect r) {
                      text_color(d->fg_default), whitespace_nowrap);
                 text("Studio", text_size(px(UL_TEXT_LG)),
                      font_weight(medium),
-                     text_color(d->accent_default), whitespace_nowrap);
+                     text_color(d->brand_indigo), whitespace_nowrap);
               }
-              text("outil non officiel", text_size(px(UL_TEXT_XS)),
+              text("Outil non officiel", text_size(px(UL_TEXT_XS)),
                    text_color(d->fg_subtle), whitespace_nowrap);
             }
           }
@@ -160,16 +160,8 @@ void ul_sidebar_draw(civue_ui *ui, UlApp *app, civue_rect r) {
       /* Separateur leger */
       div(w(full), h(px(1)), bg(d->border_subtle)) {}
 
-      /* Etapes du parcours */
-      div(flex, flex_col, w(full)) {
-        if (!collapsed && label_alpha > 0.1f) {
-          faded(label_alpha) {
-            div(mb(2), px(1)) {
-              text("PARCOURS", text_size(px(UL_TEXT_XS)), font_weight(semibold),
-                   text_color(d->fg_subtle));
-            }
-          }
-        }
+      /* Etapes */
+      div(flex, flex_col, w(full), gap(0p5)) {
         for (int i = 0; i < UL_STEP_COUNT; i++) {
           draw_step_item(ui, app, i, collapsed || label_alpha < 0.35f,
                          label_alpha, i == UL_STEP_COUNT - 1);

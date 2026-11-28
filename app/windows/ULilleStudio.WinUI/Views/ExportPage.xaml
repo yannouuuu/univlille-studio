@@ -1,0 +1,54 @@
+<Page
+    x:Class="ULilleStudio.WinUI.Views.ExportPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Padding="24">
+        <StackPanel Spacing="18">
+            <StackPanel Spacing="4">
+                <TextBlock Text="Exporter le document" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <TextBlock Text="Générez un projet LaTeX autonome, une archive Overleaf ou le PDF compilé."
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+
+            <TextBox x:Name="SlugBox" Header="Nom de base du projet" TextChanged="OnSlugChanged" />
+
+            <Border CornerRadius="8" Padding="14"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Contenu du projet autonome" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBlock Text="• main.tex (aucun chemin absolu, fontdir=fonts)" />
+                    <TextBlock Text="• Styles ulille-*.sty et ulille-config.sty" />
+                    <TextBlock Text="• Dossiers img/ et fonts/ (Marianne + Spectral)" />
+                    <TextBlock Text="• Makefile, latexmkrc (compatible Overleaf), LICENSES/" />
+                </StackPanel>
+            </Border>
+
+            <StackPanel Spacing="10">
+                <Button Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch"
+                        Height="40" Click="OnExportZipClick" Content="Exporter l'archive ZIP (Overleaf)" />
+
+                <Grid ColumnSpacing="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" HorizontalAlignment="Stretch" Height="38"
+                            Click="OnExportDirClick" Content="Dossier LaTeX" />
+                    <Button Grid.Column="1" HorizontalAlignment="Stretch" Height="38"
+                            Click="OnExportPdfClick" Content="Enregistrer PDF" />
+                </Grid>
+
+                <Button HorizontalAlignment="Stretch" Height="36"
+                        Click="OnCopyTexClick" Content="Copier le code main.tex" />
+            </StackPanel>
+
+            <InfoBar x:Name="ResultBar" IsOpen="False" IsClosable="True">
+                <InfoBar.ActionButton>
+                    <Button x:Name="OpenFolderBtn" Content="Ouvrir" Click="OnOpenFolderClick" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

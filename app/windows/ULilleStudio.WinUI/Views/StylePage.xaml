@@ -1,0 +1,78 @@
+<Page
+    x:Class="ULilleStudio.WinUI.Views.StylePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Padding="24">
+        <StackPanel Spacing="18">
+            <StackPanel Spacing="6">
+                <TextBlock Text="Harmonie visuelle" Style="{StaticResource SubtitleTextBlockStyle}" />
+                <ComboBox x:Name="PresetCombo" SelectionChanged="OnPresetChanged" MinWidth="240">
+                    <ComboBoxItem Content="Institutionnel" Tag="institutionnel" />
+                    <ComboBoxItem Content="Sobre" Tag="sobre" />
+                    <ComboBoxItem Content="Contrasté" Tag="contraste" />
+                    <ComboBoxItem Content="Personnalisé" Tag="personnalise" />
+                </ComboBox>
+            </StackPanel>
+
+            <StackPanel x:Name="BeamerThemePanel" Spacing="6" Visibility="Collapsed">
+                <TextBlock Text="Thème Beamer 16:9" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                <ComboBox x:Name="BeamerCombo" SelectionChanged="OnBeamerChanged" MinWidth="240">
+                    <ComboBoxItem Content="Projet" Tag="projet" />
+                    <ComboBoxItem Content="Institutionnel clair" Tag="institutionnelClair" />
+                    <ComboBoxItem Content="Institutionnel foncé" Tag="institutionnelFonce" />
+                </ComboBox>
+            </StackPanel>
+
+            <StackPanel Spacing="8">
+                <TextBlock Text="Palette du document" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                <StackPanel x:Name="ColorsHost" Spacing="8" />
+            </StackPanel>
+
+            <StackPanel x:Name="CoverSectionPanel" Spacing="8">
+                <TextBlock Text="Couverture du rapport" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                <StackPanel x:Name="CoverColorsHost" Spacing="8" />
+                <ComboBox x:Name="CoverLogoCombo" Header="Logo de couverture" SelectionChanged="OnCoverLogoChanged" MinWidth="240">
+                    <ComboBoxItem Content="Noir" Tag="0" />
+                    <ComboBoxItem Content="Bleu Horizon" Tag="1" />
+                    <ComboBoxItem Content="Indigo Inclusif" Tag="2" />
+                    <ComboBoxItem Content="Rouge Action" Tag="3" />
+                    <ComboBoxItem Content="Beige Serein" Tag="4" />
+                </ComboBox>
+            </StackPanel>
+
+            <StackPanel Spacing="12">
+                <TextBlock Text="Logos et typographie" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                <ComboBox x:Name="MainLogoCombo" Header="Logo principal" SelectionChanged="OnMainLogoChanged" MinWidth="240">
+                    <ComboBoxItem Content="Noir" Tag="0" />
+                    <ComboBoxItem Content="Bleu Horizon" Tag="1" />
+                    <ComboBoxItem Content="Indigo Inclusif" Tag="2" />
+                    <ComboBoxItem Content="Rouge Action" Tag="3" />
+                    <ComboBoxItem Content="Beige Serein" Tag="4" />
+                </ComboBox>
+
+                <Slider x:Name="LogoHeightSlider" Header="Hauteur du logo (cm)" Minimum="0.8" Maximum="3.5"
+                        StepFrequency="0.1" ValueChanged="OnLogoHeightChanged" />
+
+                <ComboBox x:Name="MainFontCombo" Header="Police principale" SelectionChanged="OnMainFontChanged" MinWidth="240">
+                    <ComboBoxItem Content="Spectral (sérif)" Tag="Spectral" />
+                    <ComboBoxItem Content="Marianne (sans-sérif)" Tag="Marianne" />
+                </ComboBox>
+
+                <ComboBox x:Name="SansFontCombo" Header="Police de titrage" SelectionChanged="OnSansFontChanged" MinWidth="240">
+                    <ComboBoxItem Content="Marianne" Tag="Marianne" />
+                    <ComboBoxItem Content="Spectral" Tag="Spectral" />
+                </ComboBox>
+
+                <NumberBox x:Name="FontSizeBox" Header="Taille du corps (pt)" Minimum="8" Maximum="12"
+                           SpinButtonPlacementMode="Inline" ValueChanged="OnFontSizeChanged" Width="180"
+                           HorizontalAlignment="Left" />
+
+                <Slider x:Name="LinespreadSlider" Header="Interligne" Minimum="1.0" Maximum="1.8"
+                        StepFrequency="0.05" ValueChanged="OnLinespreadChanged" />
+
+                <ToggleSwitch x:Name="TwosideToggle" Header="Mise en page recto-verso (twoside)"
+                              Toggled="OnTwosideToggled" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

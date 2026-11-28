@@ -22,23 +22,26 @@ jobs:
         env:
           CC: /opt/homebrew/opt/llvm/bin/clang
         run: |
-          cmake -S app -B app/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DULILLE_BUILD_STUDIO=ON -DULILLE_BUILD_TESTS=ON
-          cmake --build app/build
+          cmake -S app -B app/build-swift -G Ninja -DCMAKE_BUILD_TYPE=Release -DULILLE_BUILD_STUDIO=OFF -DULILLE_BUILD_TESTS=ON -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0
+          cmake --build app/build-swift
 
-      - name: Run ctest and headless checks
+      - name: Run ctest and CLI checks
         run: |
-          ctest --test-dir app/build --output-on-failure
-          ./app/build/ulille-gen --type rapport --preset institutionnel --lang fr --compile
-          ./app/build/ulille-studio --snapshot-dir app/out/shots --assets "$PWD"
-          ./app/build/ulille-studio --build-test --assets "$PWD"
-          ./app/build/ulille-studio --build-error-test --assets "$PWD"
-          ./app/build/ulille-studio --export-test --assets "$PWD"
+          ctest --test-dir app/build-swift --output-on-failure
+          ./app/build-swift/ulille-gen --type rapport --preset institutionnel --lang fr --compile
+
+      - name: Build macOS SwiftUI Liquid Glass app
+        env:
+          CC: /opt/homebrew/opt/llvm/bin/clang
+        run: |
+          bash scripts/build-macos-swift.sh app/build-swift
+          "./app/build-swift/ULille Studio.app/Contents/MacOS/ULilleStudio" --capture-demo app/out/shots-macos
 
       - name: Package macOS archive
         run: |
           VER="${GITHUB_REF_NAME#v}"
           if [[ "$GITHUB_REF_TYPE" != "tag" ]]; then VER="1.0.0"; fi
-          bash scripts/package-macos.sh app/build app/out "$VER"
+          bash scripts/package-macos.sh app/build-swift app/out "$VER"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -80,22 +83,26 @@ jobs:
       - name: Configure and build
         run: |
           clang --version
-          cmake -S app -B app/build-win -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_BUILD_TYPE=Release -DULILLE_BUILD_STUDIO=ON -DULILLE_BUILD_TESTS=ON
+          cmake -S app -B app/build-win -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_BUILD_TYPE=Release -DULILLE_BUILD_STUDIO=OFF -DULILLE_BUILD_TESTS=ON
           cmake --build app/build-win
 
-      - name: Run ctest and headless checks
+      - name: Run ctest and CLI checks
         run: |
           export PATH="$(cygpath "$RUNNER_TEMP")/tectonic:$PATH"
           which tectonic
           tectonic --version
-          ldd ./app/build-win/ulille-studio.exe || true
-          ASSETS="$(cygpath -m "$PWD")"
           ctest --test-dir app/build-win --output-on-failure
           ./app/build-win/ulille-gen.exe --type rapport --preset institutionnel --lang fr --compile
-          ./app/build-win/ulille-studio.exe --snapshot-dir app/out/shots-win --assets "$ASSETS"
-          ./app/build-win/ulille-studio.exe --build-test --assets "$ASSETS"
-          ./app/build-win/ulille-studio.exe --build-error-test --assets "$ASSETS"
-          ./app/build-win/ulille-studio.exe --export-test --assets "$ASSETS"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build Windows WinUI 3 app
+        shell: pwsh
+        run: |
+          dotnet publish app\windows\ULilleStudio.WinUI\ULilleStudio.WinUI.csproj `
+            -c Release -r win-x64 -p:Platform=x64 --self-contained true
 
       - name: Package Windows archive
         shell: pwsh
@@ -183,7 +190,7 @@ jobs:
           cat > /tmp/release-notes.md <<'EOF'
           ## ULille Studio
 
-          Application desktop native en C2y générant des documents LaTeX à l'identité de l'Université de Lille (rapport, lettre, compte-rendu, présentation).
+          Application desktop native en C2y générant des documents LaTeX à l'identité de l'Université de Lille (macOS SwiftUI Liquid Glass, Windows WinUI 3, Linux ShadCN UI sur civue).
 
           > **Mention** : Outil non officiel, non affilié à l'Université de Lille. Basé sur les styles LaTeX de Pierre Boulet (GPLv3).
 

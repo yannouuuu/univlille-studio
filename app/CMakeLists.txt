@@ -13,6 +13,7 @@ endif()
 project(ulille_studio VERSION 1.0.0 LANGUAGES C)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
@@ -88,6 +89,25 @@ target_link_libraries(ulille_core PUBLIC
   ulille_third_party
   Threads::Threads)
 
+# Pont C99 plat pour Swift (macOS) et P/Invoke (WinUI 3)
+add_library(ulille_capi STATIC src/capi/ulille_capi.c)
+target_include_directories(ulille_capi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_compile_options(ulille_capi PUBLIC ${ULILLE_C2Y_FLAGS})
+target_compile_options(ulille_capi PRIVATE -Wall -Wextra -Wshadow -Wno-unused-parameter)
+target_link_libraries(ulille_capi PUBLIC ulille_core)
+
+add_library(ulille_core_shared SHARED src/capi/ulille_capi.c)
+target_include_directories(ulille_core_shared PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_compile_options(ulille_core_shared PUBLIC ${ULILLE_C2Y_FLAGS})
+target_compile_options(ulille_core_shared PRIVATE -Wall -Wextra -Wshadow -Wno-unused-parameter)
+target_compile_definitions(ulille_core_shared PRIVATE ULILLE_CAPI_BUILD_DLL=1)
+set_target_properties(ulille_core_shared PROPERTIES
+  OUTPUT_NAME "ulille_core")
+if(WIN32)
+  set_target_properties(ulille_core_shared PROPERTIES PREFIX "")
+endif()
+target_link_libraries(ulille_core_shared PRIVATE ulille_core)
+
 if(UNIX AND NOT APPLE)
   target_compile_definitions(ulille_core PRIVATE _GNU_SOURCE)
   target_link_libraries(ulille_core PUBLIC ${CMAKE_DL_LIBS})
@@ -111,10 +131,14 @@ if(ULILLE_BUILD_TESTS)
 
   set(ULILLE_REPO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/..")
 
-  foreach(tname test_escape test_state test_generate test_project_zip test_platform)
+  foreach(tname test_escape test_state test_generate test_project_zip test_platform test_capi)
     add_executable(${tname} tests/${tname}.c)
     target_compile_options(${tname} PRIVATE -Wall -Wextra)
-    target_link_libraries(${tname} PRIVATE ulille_core)
+    if(tname STREQUAL "test_capi")
+      target_link_libraries(${tname} PRIVATE ulille_capi)
+    else()
+      target_link_libraries(${tname} PRIVATE ulille_core)
+    endif()
     target_compile_definitions(${tname} PRIVATE
       ULILLE_SOURCE_ROOT="${ULILLE_REPO_ROOT}")
     add_test(NAME ${tname} COMMAND ${tname})

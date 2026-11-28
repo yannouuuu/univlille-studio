@@ -19,12 +19,12 @@ static constexpr float UL_SPACE_32 = 32.0f;
 static constexpr float UL_SPACE_40 = 40.0f;
 static constexpr float UL_SPACE_48 = 48.0f;
 
-/* Rayons */
-static constexpr float UL_RADIUS_SM   = 6.0f;
-static constexpr float UL_RADIUS_MD   = 8.0f;
-static constexpr float UL_RADIUS_LG   = 12.0f;
-static constexpr float UL_RADIUS_XL   = 16.0f;
-static constexpr float UL_RADIUS_2XL  = 24.0f;
+/* Rayons (ShadCN Neutral) */
+static constexpr float UL_RADIUS_SM   = 4.0f;
+static constexpr float UL_RADIUS_MD   = 6.0f;
+static constexpr float UL_RADIUS_LG   = 8.0f;
+static constexpr float UL_RADIUS_XL   = 10.0f;
+static constexpr float UL_RADIUS_2XL  = 12.0f;
 static constexpr float UL_RADIUS_FULL = 999.0f;
 
 /* Dimensions structurelles */
@@ -54,7 +54,8 @@ static constexpr float UL_MOTION_BASE  = 0.22f;
 static constexpr float UL_MOTION_SLOW  = 0.32f;
 
 typedef struct {
-  /* Surfaces */
+  /* Surfaces (cadre + surface principale facon ShadCN / Quarrel) */
+  civue_color bg_frame;
   civue_color bg_canvas;
   civue_color bg_surface;
   civue_color bg_subtle;

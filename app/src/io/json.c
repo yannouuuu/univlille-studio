@@ -269,7 +269,7 @@ bool ul_project_from_json(const char *json_str, UlProject *out_p,
     const cJSON *toc = cJSON_GetObjectItemCaseSensitive(rep, "toc");
     if (cJSON_IsBool(toc)) p.report_toc = cJSON_IsTrue(toc);
     const cJSON *secs = cJSON_GetObjectItemCaseSensitive(rep, "sections");
-    if (cJSON_IsArray(secs) && cJSON_GetArraySize(secs) > 0) {
+    if (cJSON_IsArray(secs)) {
       while (p.report_section_count > 0) ul_project_remove_report_section(&p, 0);
       cJSON *item = nullptr;
       cJSON_ArrayForEach(item, secs) {
@@ -318,7 +318,7 @@ bool ul_project_from_json(const char *json_str, UlProject *out_p,
       }
     }
     const cJSON *secs = cJSON_GetObjectItemCaseSensitive(cr, "sections");
-    if (cJSON_IsArray(secs) && cJSON_GetArraySize(secs) > 0) {
+    if (cJSON_IsArray(secs)) {
       while (p.cr_section_count > 0) ul_project_remove_cr_section(&p, 0);
       cJSON *item = nullptr;
       cJSON_ArrayForEach(item, secs) {
@@ -337,7 +337,7 @@ bool ul_project_from_json(const char *json_str, UlProject *out_p,
     const cJSON *toc = cJSON_GetObjectItemCaseSensitive(prez, "toc_sections");
     if (cJSON_IsBool(toc)) p.prez_toc_sections = cJSON_IsTrue(toc);
     const cJSON *slides = cJSON_GetObjectItemCaseSensitive(prez, "slides");
-    if (cJSON_IsArray(slides) && cJSON_GetArraySize(slides) > 0) {
+    if (cJSON_IsArray(slides)) {
       while (p.prez_slide_count > 0) ul_project_remove_slide(&p, 0);
       cJSON *item = nullptr;
       cJSON_ArrayForEach(item, slides) {

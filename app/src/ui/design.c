@@ -17,89 +17,93 @@ UlDesign ul_design_of(bool dark) {
   };
 
   if (!dark) {
-    d.bg_canvas      = civue_hex(0xF7F5F2);
+    /* ShadCN Neutral Light (inspire de Quarrel) */
+    d.bg_frame       = civue_hex(0xF5F5F5);
+    d.bg_canvas      = civue_hex(0xFFFFFF);
     d.bg_surface     = civue_hex(0xFFFFFF);
-    d.bg_subtle      = civue_hex(0xEFECE7);
-    d.bg_muted       = civue_hex(0xE5E1DA);
-    d.bg_hover       = civue_hexa(0x0000370A);
+    d.bg_subtle      = civue_hex(0xFAFAFA);
+    d.bg_muted       = civue_hex(0xF4F4F5);
+    d.bg_hover       = civue_hexa(0x09090B0A);
 
-    d.fg_default     = civue_hex(0x1E1E1E);
-    d.fg_muted       = civue_hex(0x5B5751);
-    d.fg_subtle      = civue_hex(0x746F68);
+    d.fg_default     = civue_hex(0x09090B);
+    d.fg_muted       = civue_hex(0x71717A);
+    d.fg_subtle      = civue_hex(0xA1A1AA);
 
-    d.border_subtle  = civue_hexa(0x00000012);
-    d.border_default = civue_hexa(0x0000001A); /* rgba(0,0,0,0.10) */
+    d.border_subtle  = civue_hex(0xE4E4E7);
+    d.border_default = civue_hex(0xD4D4D8);
     d.border_focus   = civue_hex(0x5862ED);
 
-    d.accent_default = civue_hex(0x5862ED);
-    d.accent_hover   = civue_hex(0x4751D6);
-    d.accent_active  = civue_hex(0x3A43BF);
+    d.accent_default = civue_hex(0x18181B);
+    d.accent_hover   = civue_hex(0x27272A);
+    d.accent_active  = civue_hex(0x3F3F46);
     d.accent_subtle  = civue_hexa(0x5862ED1A);
-    d.accent_fg      = civue_hex(0xFFFFFF);
+    d.accent_fg      = civue_hex(0xFAFAFA);
 
-    d.success_bg     = civue_hex(0xF1FEF6);
-    d.success_border = civue_hex(0xA6F4C5);
-    d.success_fg     = civue_hex(0x027A48);
+    d.success_bg     = civue_hex(0xF0FDF4);
+    d.success_border = civue_hex(0xBBF7D0);
+    d.success_fg     = civue_hex(0x15803D);
 
-    d.warning_bg     = civue_hex(0xFFFBF0);
-    d.warning_border = civue_hex(0xFEDF89);
-    d.warning_fg     = civue_hex(0x93370D);
+    d.warning_bg     = civue_hex(0xFFFBEB);
+    d.warning_border = civue_hex(0xFDE68A);
+    d.warning_fg     = civue_hex(0xB45309);
 
-    d.danger_bg      = civue_hex(0xFEF3F2);
-    d.danger_border  = civue_hex(0xFECDCA);
-    d.danger_fg      = civue_hex(0xB42318);
-    d.danger_solid   = civue_hex(0xD92D20);
+    d.danger_bg      = civue_hex(0xFEF2F2);
+    d.danger_border  = civue_hex(0xFECACA);
+    d.danger_fg      = civue_hex(0xB91C1C);
+    d.danger_solid   = civue_hex(0xEF4444);
 
-    d.info_bg        = civue_hex(0xEFF8FF);
-    d.info_border    = civue_hex(0xB2DDFF);
-    d.info_fg        = civue_hex(0x175CD3);
+    d.info_bg        = civue_hex(0xEFF6FF);
+    d.info_border    = civue_hex(0xBFDBFE);
+    d.info_fg        = civue_hex(0x1D4ED8);
 
-    d.shadow_xs      = civue_hexa(0x100F0C0D);
-    d.shadow_sm      = civue_hexa(0x100F0C14);
-    d.shadow_md      = civue_hexa(0x100F0C1A);
-    d.shadow_lg      = civue_hexa(0x100F0C24);
+    d.shadow_xs      = civue_hexa(0x09090B0D);
+    d.shadow_sm      = civue_hexa(0x09090B12);
+    d.shadow_md      = civue_hexa(0x09090B1A);
+    d.shadow_lg      = civue_hexa(0x09090B24);
   } else {
-    d.bg_canvas      = civue_hex(0x000037);
-    d.bg_surface     = civue_hex(0x0B0B4A);
-    d.bg_subtle      = civue_hex(0x060640);
-    d.bg_muted       = civue_hex(0x16165E);
-    d.bg_hover       = civue_hexa(0xFAF0E112);
+    /* ShadCN Neutral Dark (theme Monochrome Quarrel : #171717 / #0A0A0A) */
+    d.bg_frame       = civue_hex(0x171717);
+    d.bg_canvas      = civue_hex(0x0A0A0A);
+    d.bg_surface     = civue_hex(0x141414);
+    d.bg_subtle      = civue_hex(0x171717);
+    d.bg_muted       = civue_hex(0x262626);
+    d.bg_hover       = civue_hexa(0xFFFFFF0F);
 
-    d.fg_default     = civue_hex(0xFAF0E1);
-    d.fg_muted       = civue_hex(0xD5CCBE);
-    d.fg_subtle      = civue_hex(0xA69F95);
+    d.fg_default     = civue_hex(0xFAFAFA);
+    d.fg_muted       = civue_hex(0xA1A1A1);
+    d.fg_subtle      = civue_hex(0x737373);
 
-    d.border_subtle  = civue_hexa(0xFAF0E114);
-    d.border_default = civue_hexa(0xFAF0E124); /* rgba(250,240,225,0.14) */
-    d.border_focus   = civue_hex(0x8D95FF);
+    d.border_subtle  = civue_hexa(0xFFFFFF14);
+    d.border_default = civue_hexa(0xFFFFFF1F);
+    d.border_focus   = civue_hex(0x818CF8);
 
-    d.accent_default = civue_hex(0x5862ED);
-    d.accent_hover   = civue_hex(0x6D76F2);
-    d.accent_active  = civue_hex(0x7F87F5);
-    d.accent_subtle  = civue_hexa(0x5862ED38);
-    d.accent_fg      = civue_hex(0xFFFFFF);
+    d.accent_default = civue_hex(0xE5E5E5);
+    d.accent_hover   = civue_hex(0xD4D4D4);
+    d.accent_active  = civue_hex(0xFAFAFA);
+    d.accent_subtle  = civue_hexa(0x5862ED30);
+    d.accent_fg      = civue_hex(0x171717);
 
-    d.success_bg     = civue_hex(0x053322);
-    d.success_border = civue_hex(0x085D3A);
-    d.success_fg     = civue_hex(0x5CE1A0);
+    d.success_bg     = civue_hex(0x052E16);
+    d.success_border = civue_hex(0x166534);
+    d.success_fg     = civue_hex(0x4ADE80);
 
-    d.warning_bg     = civue_hex(0x3B1D08);
-    d.warning_border = civue_hex(0x7A3D0C);
-    d.warning_fg     = civue_hex(0xFDC055);
+    d.warning_bg     = civue_hex(0x451A03);
+    d.warning_border = civue_hex(0x92400E);
+    d.warning_fg     = civue_hex(0xFBBF24);
 
-    d.danger_bg      = civue_hex(0x421218);
-    d.danger_border  = civue_hex(0x8C232D);
-    d.danger_fg      = civue_hex(0xFF8A90);
-    d.danger_solid   = civue_hex(0xFC535C);
+    d.danger_bg      = civue_hex(0x450A0A);
+    d.danger_border  = civue_hex(0x991B1B);
+    d.danger_fg      = civue_hex(0xFCA5A5);
+    d.danger_solid   = civue_hex(0xEF4444);
 
-    d.info_bg        = civue_hex(0x0F2557);
-    d.info_border    = civue_hex(0x21489C);
-    d.info_fg        = civue_hex(0x85BFFF);
+    d.info_bg        = civue_hex(0x172554);
+    d.info_border    = civue_hex(0x1E40AF);
+    d.info_fg        = civue_hex(0x93C5FD);
 
-    d.shadow_xs      = civue_hexa(0x00001028);
-    d.shadow_sm      = civue_hexa(0x00001038);
-    d.shadow_md      = civue_hexa(0x00001048);
-    d.shadow_lg      = civue_hexa(0x00001060);
+    d.shadow_xs      = civue_hexa(0x00000033);
+    d.shadow_sm      = civue_hexa(0x00000044);
+    d.shadow_md      = civue_hexa(0x00000055);
+    d.shadow_lg      = civue_hexa(0x00000070);
   }
   return d;
 }
@@ -158,7 +162,7 @@ static void paint_scrollbar_bar(civue_ui *ui, const civue_scrollbar *bar,
 
 static void paint_scrollbars(civue_ui *ui, [[maybe_unused]] void *ctx,
                              const civue_scroll_state *s) {
-  civue_color c = ui->dark ? civue_hex(0xFAF0E1) : civue_hex(0x1E1E1E);
+  civue_color c = ui->dark ? civue_hex(0xA1A1AA) : civue_hex(0x71717A);
   paint_scrollbar_bar(ui, &s->vertical, c, s->show);
   paint_scrollbar_bar(ui, &s->horizontal, c, s->show);
 }

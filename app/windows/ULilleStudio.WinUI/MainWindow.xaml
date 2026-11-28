@@ -1,0 +1,184 @@
+<Window
+    x:Class="ULilleStudio.WinUI.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="ULille Studio">
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Barre de titre étendue Windows 11 -->
+        <Grid Grid.Row="0" Padding="14,0,148,0" ColumnSpacing="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Grid x:Name="AppTitleBar" Grid.Column="0" Background="Transparent" VerticalAlignment="Stretch">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="10">
+                    <Border Background="#000037" CornerRadius="6" Width="26" Height="26">
+                        <TextBlock Text="UL" Foreground="#FAF0E1" FontWeight="Bold" FontSize="11"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="ULille Studio" Style="{StaticResource BodyStrongTextBlockStyle}"
+                               VerticalAlignment="Center" />
+                    <TextBlock Text="Outil non officiel" Style="{StaticResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button x:Name="PrevStepBtn" Click="OnPrevStep" ToolTipService.ToolTip="Étape précédente">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon Glyph="&#xE76B;" FontSize="12" />
+                        <TextBlock Text="Précédent" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="ResetBtn" Click="OnResetClick" Content="Réinitialiser" />
+                <Button x:Name="NextStepBtn" Style="{StaticResource AccentButtonStyle}" Click="OnNextOrExportClick">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock x:Name="NextStepLabel" Text="Continuer" />
+                        <FontIcon Glyph="&#xE76C;" FontSize="12" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- NavigationView + Panneau éditeur + Aperçu PDF -->
+        <NavigationView
+            x:Name="NavView"
+            Grid.Row="1"
+            IsBackButtonVisible="Collapsed"
+            IsSettingsVisible="False"
+            OpenPaneLength="216"
+            CompactPaneLength="54"
+            SelectionChanged="OnNavSelectionChanged">
+            <NavigationView.MenuItems>
+                <NavigationViewItem Content="Document" Tag="0">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8A5;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Style" Tag="1">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE790;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Contenu" Tag="2">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE70F;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Export" Tag="3">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xEDE1;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem Content="Thème clair / sombre" Tag="theme" Tapped="OnThemeTapped">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE793;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="À propos" Tag="about" Tapped="OnAboutTapped">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE946;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.FooterMenuItems>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="460" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Frame x:Name="ContentFrame" Grid.Column="0"
+                       BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                       BorderThickness="0,0,1,0" />
+
+                <!-- Panneau droit : aperçu PDF + barre flottante Fluent -->
+                <Grid Grid.Column="1" Background="{ThemeResource LayerFillColorAltBrush}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                                  Padding="24,24,24,84">
+                        <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Border x:Name="PdfSheetFrame"
+                                    CornerRadius="4"
+                                    Background="White"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                    BorderThickness="1">
+                                <Image x:Name="PdfImage" Stretch="Uniform" />
+                            </Border>
+
+                            <Border x:Name="PlaceholderSheet"
+                                    Width="380" Height="537"
+                                    CornerRadius="4"
+                                    Background="#000037"
+                                    Padding="28">
+                                <StackPanel Spacing="10" VerticalAlignment="Top">
+                                    <TextBlock x:Name="PlaceholderDocLabel" Text="Rapport"
+                                               Foreground="#FAF0E1" FontSize="15" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="PlaceholderTitle" Text="Rapport d'activité"
+                                               Foreground="White" FontSize="22" FontWeight="Bold"
+                                               TextWrapping="Wrap" />
+                                    <TextBlock x:Name="PlaceholderAuthor" Text="Université de Lille"
+                                               Foreground="#D5CCBE" FontSize="13" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </ScrollViewer>
+
+                    <!-- Barre flottante Fluent en bas -->
+                    <Border VerticalAlignment="Bottom" HorizontalAlignment="Center"
+                            Margin="0,0,0,18" Padding="14,8" CornerRadius="22"
+                            Background="{ThemeResource AcrylicBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <ProgressRing x:Name="CompileRing" Width="16" Height="16" IsActive="False" Visibility="Collapsed" />
+                            <Button x:Name="StatusBtn" Background="Transparent" BorderThickness="0" Padding="4,2"
+                                    Click="OnShowLogClick">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="#16A34A" />
+                                    <TextBlock x:Name="StatusLabel" Text="Aperçu prêt" FontSize="12" />
+                                </StackPanel>
+                            </Button>
+
+                            <AppBarSeparator />
+
+                            <Button Click="OnPrevPage" ToolTipService.ToolTip="Page précédente">
+                                <FontIcon Glyph="&#xE76B;" FontSize="12" />
+                            </Button>
+                            <TextBlock x:Name="PageCounterLabel" Text="1 / 1" VerticalAlignment="Center"
+                                       FontSize="12" MinWidth="40" TextAlignment="Center" />
+                            <Button Click="OnNextPage" ToolTipService.ToolTip="Page suivante">
+                                <FontIcon Glyph="&#xE76C;" FontSize="12" />
+                            </Button>
+
+                            <AppBarSeparator />
+
+                            <Button Click="OnZoomOut" ToolTipService.ToolTip="Zoom arrière">
+                                <FontIcon Glyph="&#xE71F;" FontSize="12" />
+                            </Button>
+                            <Button Click="OnZoomIn" ToolTipService.ToolTip="Zoom avant">
+                                <FontIcon Glyph="&#xE8A3;" FontSize="12" />
+                            </Button>
+                            <Button Click="OnRecompileClick" ToolTipService.ToolTip="Recompiler le PDF">
+                                <FontIcon Glyph="&#xE72C;" FontSize="12" />
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </NavigationView>
+    </Grid>
+</Window>

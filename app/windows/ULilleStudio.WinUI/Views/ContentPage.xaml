@@ -1,0 +1,8 @@
+<Page
+    x:Class="ULilleStudio.WinUI.Views.ContentPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Padding="24">
+        <StackPanel x:Name="FormHost" Spacing="14" />
+    </ScrollViewer>
+</Page>

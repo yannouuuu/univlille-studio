@@ -122,15 +122,17 @@ static void draw_topbar(civue_ui *ui, UlApp *app) {
 
   div(flex, flex_row, items_center, justify_between, w(full), h(px(UL_TOPBAR_H)),
       px(6), bg(d->bg_canvas), border_b(1), border_color(d->border_subtle)) {
-    /* Gauche : fil d'Ariane leger + titre de l'etape */
+    /* Gauche : fil d'Ariane ShadCN + badge document */
     div(flex, flex_row, items_center, gap(2)) {
-      text("ULille Studio", text_size(px(UL_TEXT_SM)), text_color(d->fg_subtle));
+      text("ULille Studio", text_size(px(UL_TEXT_SM)), text_color(d->fg_muted));
       icon(lucide, chevron_right, size(3p5), text_color(d->fg_subtle));
       text(ul_step_title(step), text_size(px(UL_TEXT_LG)),
            font_weight(semibold), text_color(d->fg_default));
-      text("·", text_size(px(UL_TEXT_SM)), text_color(d->fg_subtle));
-      text(ul_doc_type_label(app->core.project.doc_type),
-           text_size(px(UL_TEXT_SM)), text_color(d->fg_muted));
+      div(px(2), py(0p5), rounded(md), bg(d->bg_muted),
+          border(1), border_color(d->border_subtle)) {
+        text(ul_doc_type_label(app->core.project.doc_type),
+             text_size(px(UL_TEXT_XS)), font_weight(medium), text_color(d->fg_muted));
+      }
     }
 
     /* Droite : action secondaire + UNIQUE action primaire de la vue */
@@ -240,41 +242,44 @@ void ul_shell_draw(civue_ui *ui, UlApp *app) {
   }
   float step_dy = (1.0f - step_t) * UL_STEP_TRANSITION_DY;
 
-  div(size(full), flex, flex_row, bg(d->bg_canvas), text_color(d->fg_default),
+  div(size(full), flex, flex_row, bg(d->bg_frame), text_color(d->fg_default),
       text_size(px(UL_TEXT_SM)), line_height(px(20))) {
-    /* 1) Sidebar */
+    /* 1) Sidebar dans le cadre frame */
     ul_sidebar_draw(ui, app, here());
 
-    /* 2) Colonne principale : TopBar + (Panneau central | Apercu) */
-    div(flex, flex_col, flex_1, h(full), overflow_hidden) {
-      draw_topbar(ui, app);
+    /* 2) Panneau principal arrondi facon ShadCN / Quarrel */
+    div(flex, flex_col, flex_1, h(full), pt(2), pr(2), pb(2), overflow_hidden) {
+      div(flex, flex_col, flex_1, size(full), rounded(xl), bg(d->bg_canvas),
+          border(1), border_color(d->border_subtle), overflow_hidden) {
+        draw_topbar(ui, app);
 
-      div(flex, flex_row, flex_1, w(full), overflow_hidden) {
-        /* Panneau central scrollable (480-560 px) */
-        float pane_w = UL_CENTER_PANE_W;
-        if (ui->size.x < 1040.0) pane_w = 460.0f;
+        div(flex, flex_row, flex_1, w(full), overflow_hidden) {
+          /* Panneau central scrollable (460-520 px) */
+          float pane_w = UL_CENTER_PANE_W;
+          if (ui->size.x < 1040.0) pane_w = 460.0f;
 
-        div(key(id("center-scroll")), flex, flex_col, w(px(pane_w)), h(full),
-            overflow_y_scroll, border_r(1), border_color(d->border_subtle),
-            bg(d->bg_canvas)) {
-          float inner_w = pane_w - UL_SPACE_24 * 2.0f;
-          div(flex, flex_col, gap(5), w(full), px(6), py(6),
-              style(.padding[0] = civue_px(UL_SPACE_24 + step_dy))) {
-            faded(step_t) {
-              switch (app->core.step) {
-                case UL_STEP_DOCUMENT: ul_step_document_draw(ui, app, inner_w); break;
-                case UL_STEP_STYLE:    ul_step_style_draw(ui, app, inner_w); break;
-                case UL_STEP_CONTENT:  ul_step_content_draw(ui, app, inner_w); break;
-                case UL_STEP_EXPORT:   ul_step_export_draw(ui, app, inner_w); break;
-                default: break;
+          div(key(id("center-scroll")), flex, flex_col, w(px(pane_w)), h(full),
+              overflow_y_scroll, border_r(1), border_color(d->border_subtle),
+              bg(d->bg_canvas)) {
+            float inner_w = pane_w - UL_SPACE_24 * 2.0f;
+            div(flex, flex_col, gap(5), w(full), px(6), py(6),
+                style(.padding[0] = civue_px(UL_SPACE_24 + step_dy))) {
+              faded(step_t) {
+                switch (app->core.step) {
+                  case UL_STEP_DOCUMENT: ul_step_document_draw(ui, app, inner_w); break;
+                  case UL_STEP_STYLE:    ul_step_style_draw(ui, app, inner_w); break;
+                  case UL_STEP_CONTENT:  ul_step_content_draw(ui, app, inner_w); break;
+                  case UL_STEP_EXPORT:   ul_step_export_draw(ui, app, inner_w); break;
+                  default: break;
+                }
               }
             }
           }
-        }
 
-        /* Panneau apercu flexible a droite */
-        div(flex, flex_col, flex_1, h(full), bg(d->bg_subtle), overflow_hidden) {
-          ul_preview_draw(ui, app, here());
+          /* Panneau apercu flexible a droite */
+          div(flex, flex_col, flex_1, h(full), bg(d->bg_subtle), overflow_hidden) {
+            ul_preview_draw(ui, app, here());
+          }
         }
       }
     }

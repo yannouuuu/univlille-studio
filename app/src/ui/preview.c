@@ -239,7 +239,7 @@ void ul_preview_draw(civue_ui *ui, UlApp *app, [[maybe_unused]] civue_rect r) {
       char zbuf[32];
       snprintf(zbuf, sizeof(zbuf), "%s · %s",
                ul_doc_type_label(app->core.project.doc_type),
-               ul_language_code(app->core.project.language));
+               ul_language_label(app->core.project.language));
       text(zbuf, text_size(px(UL_TEXT_XS)), text_color(d->fg_subtle));
     }
   }

@@ -44,7 +44,7 @@ bool ul_btn(civue_ui *ui, UlApp *app, civue_id id, const char *lbl,
   float min_w = tb->width + icon_w + UL_SPACE_16 * 2.0f;
 
   div(key(id), flex, flex_row, items_center, justify_center, gap(2),
-      h(px(36)), min_w(px(min_w)), px(4), rounded(md),
+      h(px(36)), min_w(px(min_w)), px(4), rounded(lg),
       style(.cursor = disabled ? CIVUE_CURSOR_DEFAULT : CIVUE_CURSOR_POINTER,
             .has_cursor = true)) {
     civue_rect r = here();
@@ -102,15 +102,15 @@ bool ul_btn(civue_ui *ui, UlApp *app, civue_id id, const char *lbl,
     }
 
     if (variant == UL_BTN_PRIMARY && !disabled) {
-      ul_draw_shadow_xs(ui, d, r, UL_RADIUS_MD);
+      ul_draw_shadow_xs(ui, d, r, UL_RADIUS_LG);
     }
     if (has_border) {
-      civue_fill_stroke(ui, r, bg, border, 1.0f, UL_RADIUS_MD);
+      civue_fill_stroke(ui, r, bg, border, 1.0f, UL_RADIUS_LG);
     } else {
-      civue_fill(ui, r, bg, UL_RADIUS_MD);
+      civue_fill(ui, r, bg, UL_RADIUS_LG);
     }
     if (!disabled && bs.ring) {
-      ul_draw_focus_ring(ui, d, r, UL_RADIUS_MD);
+      ul_draw_focus_ring(ui, d, r, UL_RADIUS_LG);
     }
 
     if (icon_id != UINT16_MAX) {
@@ -146,12 +146,12 @@ bool ul_icon_btn(civue_ui *ui, UlApp *app, civue_id id, civue_icon icon_id,
     float press_t = ul_anim_ease_out(ui, id_in(id, "prs"),
         (!disabled && bs.held) ? 1.0f : 0.0f, UL_MOTION_PRESS);
 
-    civue_color bg_base = active ? d->accent_subtle : CIVUE_CLEAR;
+    civue_color bg_base = active ? civue_alpha(d->brand_indigo, 0.14f) : CIVUE_CLEAR;
     civue_color bg = ul_mix_color(bg_base, d->bg_hover, hover_t);
     bg = ul_mix_color(bg, d->bg_muted, press_t);
 
     civue_color fg = disabled ? d->fg_subtle
-        : (active ? d->accent_default : d->fg_muted);
+        : (active ? d->brand_indigo : d->fg_muted);
 
     civue_fill(ui, r_out, bg, UL_RADIUS_MD);
     if (!disabled && bs.ring) {
@@ -307,14 +307,14 @@ bool ul_toggle_row(civue_ui *ui, UlApp *app, civue_id id, const char *lbl,
       }
     }
 
-    float t = ul_anim_ease_out(ui, id_in(id, "knob"),
-        ts.on ? 1.0f : 0.0f, UL_MOTION_FAST);
-    civue_color track = ul_mix_color(d->bg_muted, d->accent_default, t);
-    div(w(px(40)), h(px(22)), rounded(full), bg(track), relative) {
+    /* Switch ShadCN / Quarrel : piste 32x18 px, curseur 16 px sur 300 ms */
+    float t = ul_anim_ease_out(ui, id_in(id, "knob"), ts.on ? 1.0f : 0.0f, 0.30f);
+    civue_color track = ul_mix_color(d->bg_muted, d->brand_indigo, t);
+    div(w(px(32)), h(px(18)), rounded(full), bg(track), relative) {
       civue_rect tr = here();
-      float knob_d = 16.0f;
-      float kx = (float)tr.x0 + 3.0f + t * ((float)civue_rect_w(tr) - knob_d - 6.0f);
-      float ky = (float)tr.y0 + 3.0f;
+      float knob_d = 14.0f;
+      float kx = (float)tr.x0 + 2.0f + t * ((float)civue_rect_w(tr) - knob_d - 4.0f);
+      float ky = (float)tr.y0 + 2.0f;
       civue_rect kr = civue_rect_xywh(kx, ky, knob_d, knob_d);
       ul_draw_shadow_xs(ui, d, kr, UL_RADIUS_FULL);
       civue_fill(ui, kr, d->brand_white, UL_RADIUS_FULL);

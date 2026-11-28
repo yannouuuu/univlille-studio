@@ -1,0 +1,16 @@
+<Application
+    x:Class="ULilleStudio.WinUI.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+            <Color x:Key="SystemAccentColor">#5862ED</Color>
+            <SolidColorBrush x:Key="ULBrandIndigoBrush" Color="#5862ED" />
+            <SolidColorBrush x:Key="ULBrandBleuHorizonBrush" Color="#000037" />
+            <SolidColorBrush x:Key="ULBrandBeigeSereinBrush" Color="#FAF0E1" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

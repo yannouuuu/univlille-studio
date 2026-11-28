@@ -30,7 +30,7 @@ static void draw_doc_type_card(civue_ui *ui, UlApp *app, UlDocType type,
     div(flex, items_center, justify_center, size(px(36)), rounded(md),
         bg(selected ? d->accent_subtle : d->bg_subtle)) {
       icon_of(ic, size(px(18)),
-              text_color(selected ? d->accent_default : d->fg_muted));
+              text_color(selected ? d->brand_indigo : d->fg_muted));
     }
 
     div(flex, flex_col, flex_1, gap(1)) {
@@ -90,7 +90,7 @@ void ul_step_document_draw(civue_ui *ui, UlApp *app, [[maybe_unused]] float cont
       bg(d->bg_surface), border(1), border_color(d->border_subtle)) {
     text(u->name, text_size(px(UL_TEXT_BASE)), font_weight(semibold),
          text_color(d->fg_default));
-    text(u->website, text_size(px(UL_TEXT_XS)), text_color(d->accent_default));
+    text(u->website, text_size(px(UL_TEXT_XS)), text_color(d->brand_indigo));
     text(u->address, text_size(px(UL_TEXT_XS)), text_color(d->fg_muted));
   }
 }

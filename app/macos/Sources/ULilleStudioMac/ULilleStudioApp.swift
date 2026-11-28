@@ -7,8 +7,8 @@ struct ULilleStudioApp: App {
 
   init() {
     let args = CommandLine.arguments
-    var assetsOverride: String? = nil
-    var captureDir: String? = nil
+    var assetsOverride: String?
+    var captureDir: String?
     var i = 1
     while i < args.count {
       if args[i] == "--assets", i + 1 < args.count {
@@ -51,13 +51,13 @@ struct ULilleStudioApp: App {
         Button("4. Export") { model.step = .export }
           .keyboardShortcut("4", modifiers: .command)
         Divider()
-        Button("Afficher / masquer l'inspecteur") { model.showInspector.toggle() }
+        Button("Afficher / masquer l'inspecteur", action: model.toggleInspector)
           .keyboardShortcut("i", modifiers: [.command, .option])
-        Button("Recompiler le PDF") { model.scheduleCompile(immediate: true) }
+        Button("Recompiler le PDF", action: model.recompileNow)
           .keyboardShortcut("r", modifiers: .command)
-        Button("Exporter ZIP") { model.exportZIPInteractive() }
+        Button("Exporter ZIP", action: model.exportZIPInteractive)
           .keyboardShortcut("e", modifiers: .command)
-        Button("Basculer clair / sombre") { model.toggleDarkMode() }
+        Button("Basculer clair / sombre", action: model.toggleDarkMode)
           .keyboardShortcut("d", modifiers: [.command, .shift])
       }
     }
@@ -68,8 +68,12 @@ struct ULilleStudioApp: App {
     let app = NSApplication.shared
     app.setActivationPolicy(.accessory)
 
-    let fm = FileManager.default
-    try? fm.createDirectory(atPath: outDir, withIntermediateDirectories: true)
+    let outURL = URL(filePath: outDir, directoryHint: .isDirectory)
+    do {
+      try FileManager.default.createDirectory(at: outURL, withIntermediateDirectories: true)
+    } catch {
+      fputs("ULilleStudio: failed to create capture directory \(outDir): \(error)\n", stderr)
+    }
 
     let rect = NSRect(x: 0, y: 0, width: 1280, height: 800)
     let win = NSWindow(
@@ -90,9 +94,9 @@ struct ULilleStudioApp: App {
     win.orderFront(nil)
 
     func pump(_ seconds: TimeInterval) {
-      let deadline = Date().addingTimeInterval(seconds)
-      while Date() < deadline {
-        RunLoop.current.run(mode: .default, before: Date().addingTimeInterval(0.02))
+      let deadline = Date.now.addingTimeInterval(seconds)
+      while Date.now < deadline {
+        RunLoop.current.run(mode: .default, before: Date.now.addingTimeInterval(0.02))
       }
     }
 
@@ -128,18 +132,21 @@ struct ULilleStudioApp: App {
       NSGraphicsContext.restoreGraphicsState()
 
       if let png = rep.representation(using: .png, properties: [:]) {
-        let path = "\(outDir)/\(name).png"
-        try? png.write(to: URL(fileURLWithPath: path))
-        print("macOS Snapshot: \(path)")
+        let destURL = outURL.appending(path: "\(name).png")
+        do {
+          try png.write(to: destURL)
+          print("macOS Snapshot: \(destURL.path(percentEncoded: false))")
+        } catch {
+          fputs("ULilleStudio: failed to write PNG \(destURL.path(percentEncoded: false)): \(error)\n", stderr)
+        }
       }
     }
 
-    // Wait for initial Tectonic compile so preview shows the real compiled PDF
     let compileTask = Task { await model.runCompileNow() }
-    let deadline = Date().addingTimeInterval(20.0)
-    while !compileTask.isCancelled && model.compileState == .idle || model.compileState == .compiling {
-      if Date() > deadline { break }
-      RunLoop.current.run(mode: .default, before: Date().addingTimeInterval(0.05))
+    let deadline = Date.now.addingTimeInterval(20.0)
+    while !compileTask.isCancelled && (model.compileState == .idle || model.compileState == .compiling) {
+      if Date.now > deadline { break }
+      RunLoop.current.run(mode: .default, before: Date.now.addingTimeInterval(0.05))
     }
     pump(0.4)
 

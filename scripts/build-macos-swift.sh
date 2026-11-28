@@ -38,6 +38,11 @@ rm -rf "$APP_BUNDLE"
 mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources/assets"
 
 echo "=== Compilation SwiftUI Liquid Glass ($TARGET) ==="
+SWIFT_FILES=()
+while IFS= read -r -d '' f; do
+  SWIFT_FILES+=("$f")
+done < <(find "$SWIFT_SRC_DIR" -name '*.swift' -print0 | sort -z)
+
 xcrun swiftc \
   -O \
   -parse-as-library \
@@ -45,7 +50,7 @@ xcrun swiftc \
   -sdk "$SDK_PATH" \
   -import-objc-header "$BRIDGING_HEADER" \
   -I "$ROOT_DIR/app/src" \
-  "$SWIFT_SRC_DIR"/*.swift \
+  "${SWIFT_FILES[@]}" \
   "$BUILD_DIR/libulille_capi.a" \
   "$BUILD_DIR/libulille_core.a" \
   "$BUILD_DIR/libulille_third_party.a" \

@@ -6,13 +6,7 @@ struct StepExportView: View {
   var body: some View {
     Form {
       Section {
-        TextField("Nom de base du projet", text: Binding(
-          get: { model.state.meta.slug },
-          set: {
-            model.state.meta.slug = $0
-            model.commitChanges(recompile: false)
-          }
-        ))
+        TextField("Nom de base du projet", text: $model.state.meta.slug)
       } header: {
         Text("Identifiant d'export")
       } footer: {
@@ -28,9 +22,7 @@ struct StepExportView: View {
 
       Section("Actions d'export") {
         VStack(alignment: .leading, spacing: 10) {
-          Button {
-            model.exportZIPInteractive()
-          } label: {
+          Button(action: model.exportZIPInteractive) {
             Label("Exporter l'archive ZIP (Overleaf)", systemImage: "archivebox.fill")
               .frame(maxWidth: .infinity)
           }
@@ -39,18 +31,14 @@ struct StepExportView: View {
           .tint(ULBrand.indigo)
 
           HStack(spacing: 10) {
-            Button {
-              model.exportDirectoryInteractive()
-            } label: {
+            Button(action: model.exportDirectoryInteractive) {
               Label("Dossier LaTeX", systemImage: "folder")
                 .frame(maxWidth: .infinity)
             }
             .controlSize(.large)
             .buttonStyle(.bordered)
 
-            Button {
-              model.exportPDFInteractive()
-            } label: {
+            Button(action: model.exportPDFInteractive) {
               Label("Enregistrer PDF", systemImage: "doc.fill")
                 .frame(maxWidth: .infinity)
             }
@@ -58,9 +46,7 @@ struct StepExportView: View {
             .buttonStyle(.bordered)
           }
 
-          Button {
-            model.copyMainTexToClipboard()
-          } label: {
+          Button(action: model.copyMainTexToClipboard) {
             Label("Copier le code main.tex", systemImage: "doc.on.doc")
               .frame(maxWidth: .infinity)
           }
@@ -73,21 +59,26 @@ struct StepExportView: View {
       if let msg = model.exportBannerMessage {
         Section("Résultat") {
           HStack(spacing: 10) {
-            Image(systemName: model.exportBannerIsError ? "xmark.circle.fill" : "checkmark.circle.fill")
-              .foregroundStyle(model.exportBannerIsError ? .red : .green)
-            Text(msg)
-              .font(.callout)
+            Label(
+              msg,
+              systemImage: model.exportBannerIsError ? "xmark.circle.fill" : "checkmark.circle.fill"
+            )
+            .font(.callout)
+            .foregroundStyle(model.exportBannerIsError ? .red : .green)
+
             Spacer()
+
             if model.exportBannerPath != nil {
-              Button("Afficher") {
-                model.revealExportedPath()
-              }
-              .buttonStyle(.bordered)
+              Button("Afficher", action: model.revealExportedPath)
+                .buttonStyle(.bordered)
             }
           }
         }
       }
     }
     .formStyle(.grouped)
+    .onChange(of: model.state.meta.slug) { _, _ in
+      model.handleSlugChange()
+    }
   }
 }

@@ -1,7 +1,8 @@
 param(
   [string]$BuildDir = "app\build-win",
   [string]$OutDir = "app\out",
-  [string]$Version = "1.0.0"
+  [string]$Version = "1.0.0",
+  [string]$MsysBin = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -16,14 +17,21 @@ New-Item -ItemType Directory -Force -Path (Join-Path $Stage "assets") | Out-Null
 
 Copy-Item (Join-Path $BuildAbs "ulille-studio.exe") $Stage
 Copy-Item (Join-Path $BuildAbs "ulille-gen.exe") $Stage
-if (Test-Path (Join-Path $BuildAbs "pdfium.dll")) {
-  Copy-Item (Join-Path $BuildAbs "pdfium.dll") $Stage
+Get-ChildItem -Path $BuildAbs -Filter "*.dll" -File -ErrorAction SilentlyContinue | ForEach-Object {
+  Copy-Item $_.FullName $Stage
 }
 
-$MsysBin = "C:\msys64\clang64\bin"
-foreach ($dll in @("libwinpthread-1.dll", "libc++.dll", "libunwind.dll")) {
-  $p = Join-Path $MsysBin $dll
-  if (Test-Path $p) { Copy-Item $p $Stage }
+$Candidates = @()
+if ($MsysBin) { $Candidates += $MsysBin }
+if ($env:RUNNER_TEMP) { $Candidates += (Join-Path $env:RUNNER_TEMP "msys64\clang64\bin") }
+$Candidates += "C:\msys64\clang64\bin"
+$ResolvedMsysBin = $Candidates | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+
+if ($ResolvedMsysBin) {
+  foreach ($dll in @("libwinpthread-1.dll", "libc++.dll", "libunwind.dll", "libwebp-7.dll", "libsharpyuv-0.dll", "WebView2Loader.dll")) {
+    $p = Join-Path $ResolvedMsysBin $dll
+    if (Test-Path $p) { Copy-Item $p $Stage }
+  }
 }
 
 Copy-Item -Recurse (Join-Path $RootDir "tex") (Join-Path $Stage "assets\tex")

@@ -57,6 +57,7 @@ jobs:
       - uses: msys2/setup-msys2@v2
         with:
           msystem: CLANG64
+          path-type: inherit
           update: true
           install: >-
             mingw-w64-clang-x86_64-clang
@@ -84,18 +85,25 @@ jobs:
 
       - name: Run ctest and headless checks
         run: |
+          export PATH="$(cygpath "$RUNNER_TEMP")/tectonic:$PATH"
+          which tectonic
+          tectonic --version
+          ldd ./app/build-win/ulille-studio.exe || true
+          ASSETS="$(cygpath -m "$PWD")"
           ctest --test-dir app/build-win --output-on-failure
           ./app/build-win/ulille-gen.exe --type rapport --preset institutionnel --lang fr --compile
-          ./app/build-win/ulille-studio.exe --snapshot-dir app/out/shots-win --assets "$PWD"
-          ./app/build-win/ulille-studio.exe --build-test --assets "$PWD"
-          ./app/build-win/ulille-studio.exe --build-error-test --assets "$PWD"
-          ./app/build-win/ulille-studio.exe --export-test --assets "$PWD"
+          ./app/build-win/ulille-studio.exe --snapshot-dir app/out/shots-win --assets "$ASSETS"
+          ./app/build-win/ulille-studio.exe --build-test --assets "$ASSETS"
+          ./app/build-win/ulille-studio.exe --build-error-test --assets "$ASSETS"
+          ./app/build-win/ulille-studio.exe --export-test --assets "$ASSETS"
 
       - name: Package Windows archive
         shell: pwsh
         run: |
           $ver = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME.TrimStart('v') } else { "1.0.0" }
-          & .\scripts\package-windows.ps1 -BuildDir "app\build-win" -OutDir "app\out" -Version $ver
+          $msysBin = Join-Path $env:RUNNER_TEMP "msys64\clang64\bin"
+          if (-not (Test-Path $msysBin)) { $msysBin = "C:\msys64\clang64\bin" }
+          & .\scripts\package-windows.ps1 -BuildDir "app\build-win" -OutDir "app\out" -Version $ver -MsysBin $msysBin
 
       - uses: actions/upload-artifact@v4
         with:
@@ -171,7 +179,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${GITHUB_REF_NAME}"
-          FILES=$(find artifacts -type f \( -name '*.zip' -o -name '*.tar.gz' \))
+          mapfile -t FILES < <(find artifacts -type f \( -name '*.zip' -o -name '*.tar.gz' \) | sort)
           cat > /tmp/release-notes.md <<'EOF'
           ## ULille Studio
 
@@ -182,4 +190,4 @@ jobs:
           ### Avertissement sur les dépendances (`civue` et `cilo`)
           Les dépôts amont `civue` et `cilo` ne contiennent pas de fichier de licence explicite ; consultez `THIRD_PARTY.md` avant toute redistribution étendue.
           EOF
-          gh release create "$TAG" $FILES --title "ULille Studio $TAG" --notes-file /tmp/release-notes.md
+          gh release create "$TAG" "${FILES[@]}" --title "ULille Studio $TAG" --notes-file /tmp/release-notes.md

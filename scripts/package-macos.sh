@@ -65,6 +65,6 @@ EOF
 mkdir -p "$OUT_DIR"
 ARCHIVE="$OUT_DIR/ULille-Studio-${VERSION}-macos-arm64.zip"
 rm -f "$ARCHIVE"
-(cd "$STAGE" && ditto -c -k --sequesterRsrc --keepParent . "$ARCHIVE")
+(cd "$STAGE" && ditto -c -k --norsrc . "$ARCHIVE")
 echo "Archive macOS generee : $ARCHIVE"
 ls -lh "$ARCHIVE"

@@ -301,9 +301,9 @@ TSWLatexianTemp*
 #*Notes.bib
 
 ## ULille Studio build & OS artifacts
-app/build*/
-app/out/
-build*/
+/app/build*/
+/app/out/
+/build*/
 .DS_Store
 *.swp
 *.swo

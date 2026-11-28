@@ -1,3 +1,5 @@
+#include "io/persist.h"
+#include "platform/platform.h"
 #include "ui/app.h"
 #include "ui/components.h"
 #include "ui/design.h"
@@ -199,6 +201,24 @@ void ul_shell_draw(civue_ui *ui, UlApp *app) {
     if (app->pdf_view.page_count > 0 && app->preview_page >= app->pdf_view.page_count) {
       app->preview_page = app->pdf_view.page_count - 1;
     }
+  }
+  if (app->export_in_progress && app->pdf_export_done) {
+    if (app->pdf_export_thread) {
+      ul_thread_join((UlThread *)app->pdf_export_thread);
+      app->pdf_export_thread = nullptr;
+    }
+    app->export_in_progress = false;
+    app->pdf_export_done = false;
+    if (app->pdf_export_ok) {
+      snprintf(app->last_export_path, sizeof(app->last_export_path), "%s", app->pdf_export_dst);
+      ul_path_dirname(app->pdf_export_dst, app->last_export_dir, sizeof(app->last_export_dir));
+    }
+    ul_app_toast(app, app->pdf_export_msg, !app->pdf_export_ok);
+  }
+  if (!app->disable_persist && app->dirty_persist &&
+      (ui->now - app->last_edit_time) >= 1.0) {
+    ul_persist_save(&app->core);
+    app->dirty_persist = false;
   }
 
   app->design = ul_design_of(app->core.dark_mode);

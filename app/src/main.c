@@ -1,4 +1,9 @@
 #include "build/job.h"
+#include "build/tectonic.h"
+#include "export/zip.h"
+#include "io/persist.h"
+#include "latex/generate.h"
+#include "latex/project.h"
 #include "miniz.h"
 #include "platform/platform.h"
 #include "preview/pdfium.h"
@@ -39,21 +44,6 @@ void ul_app_set_step(UlApp *app, UlStep step, civue_ui *ui) {
   if (ui) civue_request_repaint(ui);
 }
 
-/* Stubs Phase 5 (remplaces en Phase 6 par export_ui.c) */
-void ul_export_action_zip(UlApp *app) {
-  ul_app_toast(app, "Export ZIP prêt (connecté à l'étape 6).", false);
-}
-void ul_export_action_dir(UlApp *app) {
-  ul_app_toast(app, "Export dossier prêt (connecté à l'étape 6).", false);
-}
-void ul_export_action_pdf(UlApp *app) {
-  ul_app_toast(app, "Export PDF prêt (connecté à l'étape 6).", false);
-}
-void ul_export_action_copy_latex(UlApp *app) {
-  ul_app_toast(app, "Copie LaTeX prête (connectée à l'étape 6).", false);
-}
-void ul_export_action_open_folder(UlApp *app) { (void)app; }
-
 static void app_frame(void *ctx, civue_ui *ui) {
   UlApp *app = ctx;
   ul_shell_draw(ui, app);
@@ -84,9 +74,6 @@ static int run_build_test(UlApp *app, bool test_error) {
   app->pdf = ul_pdf_viewer_new();
 
   if (test_error) {
-    /* Force une erreur LaTeX en injectant une commande non echappee dans un test d'integration ?
-       L'echappement protege normalement contre ca; on teste une erreur de compilation via un
-       repertoire temporaire contenant une commande inconnue, ou via un hook sur un fichier invalide. */
     char tmp[4096];
     if (!ul_make_temp_dir("ulille-errtest", tmp, sizeof(tmp))) return 1;
     const char *bad_tex = "\\documentclass{article}\\begin{document}\\commandeInexistanteTest\\end{document}\n";
@@ -174,11 +161,119 @@ static int run_build_test(UlApp *app, bool test_error) {
   return done ? 0 : 1;
 }
 
+static bool extract_zip_for_test(const char *zip_path, const char *dst_dir) {
+  mz_zip_archive zip;
+  memset(&zip, 0, sizeof(zip));
+  if (!mz_zip_reader_init_file(&zip, zip_path, 0)) return false;
+  mz_uint n = mz_zip_reader_get_num_files(&zip);
+  bool ok = true;
+  for (mz_uint i = 0; i < n; i++) {
+    mz_zip_archive_file_stat st;
+    if (!mz_zip_reader_file_stat(&zip, i, &st)) { ok = false; break; }
+    if (mz_zip_reader_is_file_a_directory(&zip, i)) continue;
+    char out_path[4096], dir[4096];
+    if (!ul_path_join(out_path, sizeof(out_path), dst_dir, st.m_filename)) { ok = false; break; }
+    if (ul_path_dirname(out_path, dir, sizeof(dir))) ul_mkdir_p(dir);
+    if (!mz_zip_reader_extract_to_file(&zip, i, out_path, 0)) { ok = false; break; }
+  }
+  mz_zip_reader_end(&zip);
+  return ok;
+}
+
+static int run_export_test(UlApp *app) {
+  char tmp[4096];
+  if (!ul_make_temp_dir("ulille-exptest", tmp, sizeof(tmp))) return 1;
+  int rc = 0;
+
+  char exp_dir[4096], zip_path[4096], unzip_dir[4096], persist_path[4096];
+  ul_path_join(exp_dir, sizeof(exp_dir), tmp, "projet-dossier");
+  ul_path_join(zip_path, sizeof(zip_path), tmp, "projet-archive.zip");
+  ul_path_join(unzip_dir, sizeof(unzip_dir), tmp, "projet-unzip");
+  ul_path_join(persist_path, sizeof(persist_path), tmp, "last-project.json");
+
+  /* 1) Export dossier + export ZIP */
+  if (!ul_project_export_dir(&app->core.project, app->core.assets_root, exp_dir) ||
+      !ul_project_export_zip(&app->core.project, app->core.assets_root, zip_path) ||
+      !extract_zip_for_test(zip_path, unzip_dir)) {
+    fprintf(stderr, "export-test: export dir/zip failed\n");
+    rc = 1;
+  }
+
+  /* 2) Recompilation Tectonic & LuaLaTeX du ZIP extrait */
+  if (rc == 0) {
+    UlCompilerInfo tec = ul_detect_tectonic_only();
+    if (tec.kind == UL_COMPILER_TECTONIC) {
+      UlCompileResult cr = {0};
+      if (!ul_compile_project_dir(unzip_dir, false, 120000, nullptr, &cr)) {
+        fprintf(stderr, "export-test: tectonic recompile failed: %s\n", cr.summary);
+        rc = 1;
+      } else {
+        char pdf_copy[4096];
+        ul_path_join(pdf_copy, sizeof(pdf_copy), tmp, "exported.pdf");
+        if (!ul_copy_file(cr.pdf_path, pdf_copy) || !ul_file_exists(pdf_copy)) rc = 1;
+        printf("export-test: tectonic=PASS pdf=%s\n", pdf_copy);
+      }
+      ul_compile_result_free(&cr);
+    } else {
+      printf("export-test: tectonic=SKIPPED\n");
+    }
+
+    UlCompilerInfo lua = ul_detect_lualatex_only();
+    if (rc == 0 && lua.kind == UL_COMPILER_LUALATEX) {
+      UlCompileResult cr = {0};
+      if (!ul_compile_project_dir(exp_dir, true, 120000, nullptr, &cr)) {
+        fprintf(stderr, "export-test: lualatex recompile failed: %s\n", cr.summary);
+        rc = 1;
+      } else {
+        printf("export-test: lualatex=PASS\n");
+      }
+      ul_compile_result_free(&cr);
+    } else if (rc == 0) {
+      printf("export-test: lualatex=SKIPPED\n");
+    }
+  }
+
+  /* 3) Persistance JSON */
+  if (rc == 0) {
+    app->core.dark_mode = true;
+    app->core.sidebar_collapsed = true;
+    ul_str_set(&app->core.project.title, "Rapport Persisté été ✓");
+    if (!ul_persist_save_to(&app->core, persist_path)) {
+      rc = 1;
+    } else {
+      UlStudioCore loaded = {0};
+      ul_studio_core_init(&loaded, app->core.assets_root);
+      if (!ul_persist_load_from(&loaded, persist_path) ||
+          !loaded.dark_mode || !loaded.sidebar_collapsed ||
+          strcmp(loaded.project.title, "Rapport Persisté été ✓") != 0) {
+        fprintf(stderr, "export-test: persistence roundtrip failed\n");
+        rc = 1;
+      } else {
+        printf("export-test: persist=PASS\n");
+      }
+      ul_studio_core_free(&loaded);
+    }
+  }
+
+  /* 4) Generation LaTeX non vide sans chemins absolus */
+  if (rc == 0) {
+    char *tex = ul_generate_main_tex(&app->core.project);
+    if (!tex || strlen(tex) < 100 || strstr(tex, "/Users/") != nullptr) {
+      rc = 1;
+    }
+    free(tex);
+  }
+
+  ul_remove_tree(tmp);
+  return rc;
+}
+
 int main(int argc, char **argv) {
   const char *snapshot_dir = nullptr;
   const char *assets_override = nullptr;
   bool build_test = false;
   bool build_error_test = false;
+  bool export_test = false;
 
   for (int i = 1; i < argc; i++) {
     if (strcmp(argv[i], "--snapshot-dir") == 0 && i + 1 < argc) {
@@ -189,6 +284,8 @@ int main(int argc, char **argv) {
       build_test = true;
     } else if (strcmp(argv[i], "--build-error-test") == 0) {
       build_error_test = true;
+    } else if (strcmp(argv[i], "--export-test") == 0) {
+      export_test = true;
     } else if (strcmp(argv[i], "--version") == 0) {
       printf("ulille-studio %s\n", ULILLE_STUDIO_VERSION);
       return 0;
@@ -198,6 +295,7 @@ int main(int argc, char **argv) {
   UlApp app = {0};
   app.preview_fit = true;
   app.preview_zoom = 1.0f;
+  app.disable_persist = (snapshot_dir || build_test || build_error_test || export_test);
   ul_studio_core_init(&app.core, assets_override);
 
   int rc = 0;
@@ -207,7 +305,10 @@ int main(int argc, char **argv) {
     rc = run_build_test(&app, false);
   } else if (build_error_test) {
     rc = run_build_test(&app, true);
+  } else if (export_test) {
+    rc = run_export_test(&app);
   } else {
+    ul_persist_load(&app.core);
     app.builder = ul_build_manager_new(app.core.assets_root);
     app.pdf = ul_pdf_viewer_new();
     app.revision = 1;
@@ -225,6 +326,11 @@ int main(int argc, char **argv) {
     };
     civue_window_run(&opts, make_app, &app);
 
+    if (app.pdf_export_thread) {
+      ul_thread_join((UlThread *)app.pdf_export_thread);
+      app.pdf_export_thread = nullptr;
+    }
+    ul_persist_save(&app.core);
     ul_pdf_viewer_free(app.pdf, nullptr);
     ul_build_manager_free(app.builder);
   }

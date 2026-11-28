@@ -77,6 +77,22 @@
   - `--build-error-test` : `ok=0 summary="! Undefined control sequence." log_len=937`, aucun crash.
   - `ULILLE_DISABLE_PDFIUM=1` : repli propre sans crash (`done=1`).
 
+---
+
+## Phase 6 — Export complet & persistance
+
+- **Export UI (`app/src/ui/export_ui.c`)** :
+  - Export ZIP (action primaire TopBar, compatible Overleaf) via `civue_file_panel_save` + `ul_project_export_zip`.
+  - Export dossier LaTeX autonome (`ul_project_export_dir`).
+  - Export PDF asynchrone sans blocage du thread UI (`pdf_export_worker` ou copie directe du PDF compilé à jour).
+  - Copie du code `main.tex` dans le presse-papiers (`civue_clipboard_set_text`) et ouverture du dossier (`ul_open_folder`).
+- **Persistance (`app/src/io/persist.c`)** : sauvegarde automatique debouncée (1 s) et restauration de `last-project.json` dans le dossier de données applicatif.
+- **Vérifications** :
+  - `ctest --test-dir app/build --output-on-failure` : 5/5 PASS (10,82 s).
+  - `--export-test` : `tectonic=PASS`, `lualatex=PASS`, `persist=PASS`.
+  - `--build-test` et `--build-error-test` : PASS.
+
+
 
 
 

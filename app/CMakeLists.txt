@@ -56,20 +56,21 @@ target_include_directories(ulille_third_party PUBLIC
 target_compile_options(ulille_third_party PRIVATE -O2 -w)
 
 # Bibliotheque metier sans UI
-set(ULILLE_CORE_SOURCES
-  src/version.h
-  src/state.c
-  src/theme.c
-  src/studio.c
-  src/io/paths.c
-  src/io/json.c
-  src/io/log.c
-  src/latex/escape.c
-  src/latex/generate.c
-  src/latex/assets.c
-  src/latex/project.c
-  src/export/zip.c
-  src/build/tectonic.c)
+  set(ULILLE_CORE_SOURCES
+    src/version.h
+    src/state.c
+    src/theme.c
+    src/studio.c
+    src/io/paths.c
+    src/io/json.c
+    src/io/log.c
+    src/io/persist.c
+    src/latex/escape.c
+    src/latex/generate.c
+    src/latex/assets.c
+    src/latex/project.c
+    src/export/zip.c
+    src/build/tectonic.c)
 
 if(WIN32)
   list(APPEND ULILLE_CORE_SOURCES src/platform/windows.c)
@@ -136,6 +137,7 @@ if(ULILLE_BUILD_STUDIO)
     src/preview/pdfium.c
     src/ui/design.c
     src/ui/components.c
+    src/ui/export_ui.c
     src/ui/sidebar.c
     src/ui/shell.c
     src/ui/step_document.c

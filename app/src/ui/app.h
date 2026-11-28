@@ -37,6 +37,12 @@ typedef struct {
   char last_export_path[4096];
   char last_export_dir[4096];
   bool export_in_progress;
+  void *pdf_export_thread;
+  volatile bool pdf_export_done;
+  bool pdf_export_ok;
+  char pdf_export_dst[4096];
+  char pdf_export_msg[256];
+  bool disable_persist;
 
   /* Compilation asynchrone et apercu PDFium */
   UlBuildManager *builder;

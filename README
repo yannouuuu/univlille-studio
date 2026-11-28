@@ -32,3 +32,27 @@ Contents of the directory:
                              the files are uploaded in a ULille subdirectory of the project.
 
 Initial author: Pierre Boulet <Pierre.Boulet@univ-lille.fr>
+
+========================================================================
+ULille Studio (v1.0.0)
+========================================================================
+
+ULille Studio is a native cross-platform C2y desktop application and CLI
+built on top of Pierre Boulet's Université de Lille LaTeX styles.
+
+DISCLAIMER: Unofficial tool, not affiliated with Université de Lille.
+("Outil non officiel, non affilié à l'Université de Lille.")
+
+Added in this repository:
+  - tex/ulille-config.sty    Configurable color/font/logo kvoptions layer
+                             and non-intrusive hooks for all 4 styles
+  - doc/exStyleULille.tex    Self-contained style example using ulille-config
+  - app/                     Native C2y desktop UI (civue + PDFium),
+                             ulille_core library, and ulille-gen CLI
+  - THIRD_PARTY.md           Third-party components and license notices
+  - docs/                    Architecture handoff, build log, screenshots
+
+See app/README.md for build instructions, CLI usage, and runtime notes.
+LaTeX styles and ULille Studio source code are distributed under GPL v3
+(see LICENSE and THIRD_PARTY.md for upstream dependency notices).
+

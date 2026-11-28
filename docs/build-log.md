@@ -106,6 +106,23 @@
   - `Windows x64 (MSYS2 CLANG64)` (Clang 23.1.6, `ctest` 5/5, CLI + headless + packaging) : PASS (2m27s) -> `ULille-Studio-1.0.0-windows-x64.zip` (13 078 190 octets).
   - `Linux Wayland x64 (best-effort)` (Ubuntu 24.04 + Clang 22, `ctest`, CLI + `--snapshot-dir` + `--export-test`) : PASS (2m29s) -> `ULille-Studio-1.0.0-linux-x64.tar.gz` (12 Mio).
 
+---
+
+## Phase 8 — QA finale, documentation et release `v1.0.0`
+
+- **Suite LaTeX (`bash scripts/test-latex.sh`)** : 10/10 PASS (`exRapportULille`, `exLettreULille`, `exCompteRenduULille`, `exPrezULille` sous LuaLaTeX & Tectonic, plus `exStyleULille`).
+- **Tests CTest (`ctest --test-dir app/build --output-on-failure`)** : 5/5 PASS en 10,01 s (`test_escape`, `test_state`, `test_generate`, `test_project_zip` avec compilation Tectonic, `test_platform`).
+- **Modes headless `ulille-studio`** :
+  - `--snapshot-dir docs/screenshots` : 6 captures générées et inspectées (`step-document`, `step-style`, `step-content`, `step-export`, `dark-style`, `sidebar-collapsed`).
+  - `--build-test` (`ULILLE_BUILD_SHOT=docs/screenshots/preview-real-pdf.png`) : `done=1 frames=139 status=3 pages=4 tex=1 alloc=1 freed=0`, aperçu PDFium réel vérifié visuellement.
+  - `--build-error-test` : `ok=0 summary="! Undefined control sequence." log_len=937`.
+  - `--export-test` : `tectonic=PASS`, `lualatex=PASS`, `persist=PASS`.
+- **CLI `ulille-gen` & hygiène dépôt** :
+  - Matrice `rapport`, `lettre`, `compte-rendu`, `presentation` × `fr`/`en` générée sans chemin absolu ; archive ZIP Overleaf vérifiée (`main.tex`, `img/`, `fonts/`, `tex/`, `Makefile`, `latexmkrc`, `LICENSES/`).
+  - Audit propre : aucun `system()`, aucun chemin absolu codé en dur, tokens visuels centralisés dans `app/src/ui/design.c`, `PROMPT.md` conservé non suivi.
+- **Documentation produite** : `README`, `LISEZMOI`, `THIRD_PARTY.md`, `app/README.md`, `docs/HANDOFF.md`, prête pour le tag `v1.0.0`.
+
+
 
 
 

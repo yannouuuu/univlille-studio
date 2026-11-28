@@ -34,3 +34,28 @@ Contenu du répertoire :
                              ULille du projet
 
 Auteur initial : Pierre Boulet <Pierre.Boulet@univ-lille.fr>
+
+========================================================================
+ULille Studio (v1.0.0)
+========================================================================
+
+ULille Studio est une application desktop native en C2y accompagnée d'un
+outil en ligne de commande (ulille-gen), construite au-dessus des styles
+LaTeX Université de Lille créés par Pierre Boulet.
+
+AVERTISSEMENT : Outil non officiel, non affilié à l'Université de Lille.
+
+Ajouts de ce dépôt :
+  - tex/ulille-config.sty    Couche kvoptions configurable (couleurs,
+                             polices, logos, interligne) compatible
+                             avec les 4 styles historiques
+  - doc/exStyleULille.tex    Exemple autonome exploitant ulille-config
+  - app/                     Application native C2y (civue + PDFium),
+                             bibliothèque ulille_core et CLI ulille-gen
+  - THIRD_PARTY.md           Inventaire des dépendances et licences
+  - docs/                    Dossier de passation, journal et captures
+
+Consultez app/README.md pour compiler ou utiliser ulille-gen.
+Les styles LaTeX et le code source d'ULille Studio sont publiés sous
+licence GPL v3 (voir LICENSE et THIRD_PARTY.md pour les dépendances).
+

@@ -107,7 +107,7 @@ bool ul_compile_project_dir(const char *work_dir, bool prefer_lualatex,
   UlSpawnResult sp = {0};
 
   if (comp.kind == UL_COMPILER_TECTONIC) {
-    const char *argv[] = {comp.path, "-X", "compile", "main.tex", "--keep-logs", nullptr};
+    const char *argv[] = {comp.path, "-X", "compile", "main.tex", "--keep-logs", "--keep-intermediates", nullptr};
     UlSpawnOpts opts = {
       .exe = comp.path,
       .argv = argv,

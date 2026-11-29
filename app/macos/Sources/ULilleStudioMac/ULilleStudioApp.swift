@@ -34,25 +34,27 @@ struct ULilleStudioApp: App {
   var body: some Scene {
     WindowGroup("ULille Studio") {
       ContentView(model: model)
-        .frame(minWidth: 1060, minHeight: 680)
+        .frame(minWidth: 1020, minHeight: 680)
     }
     .windowStyle(.titleBar)
     .windowToolbarStyle(.unified)
     .defaultSize(width: 1280, height: 800)
     .commands {
       CommandGroup(replacing: .newItem) {}
+      CommandGroup(replacing: .appSettings) {
+        Button("Paramètres…", action: model.openSettingsSheet)
+          .keyboardShortcut(",", modifiers: .command)
+      }
       CommandMenu("Navigation") {
-        Button("1. Document") { model.step = .document }
+        Button("1. Gabarit") { model.goToStep(.document) }
           .keyboardShortcut("1", modifiers: .command)
-        Button("2. Style") { model.step = .style }
+        Button("2. Style") { model.goToStep(.style) }
           .keyboardShortcut("2", modifiers: .command)
-        Button("3. Contenu") { model.step = .content }
+        Button("3. Contenu") { model.goToStep(.content) }
           .keyboardShortcut("3", modifiers: .command)
-        Button("4. Export") { model.step = .export }
+        Button("4. Export") { model.goToStep(.export) }
           .keyboardShortcut("4", modifiers: .command)
         Divider()
-        Button("Afficher / masquer l'inspecteur", action: model.toggleInspector)
-          .keyboardShortcut("i", modifiers: [.command, .option])
         Button("Recompiler le PDF", action: model.recompileNow)
           .keyboardShortcut("r", modifiers: .command)
         Button("Exporter ZIP", action: model.exportZIPInteractive)
@@ -153,22 +155,22 @@ struct ULilleStudioApp: App {
     win.appearance = NSAppearance(named: .aqua)
     hosting.appearance = win.appearance
     model.state.ui.dark_mode = false
-    model.step = .document
+    model.goToStep(.document)
     snap("macos-document-pdf")
 
-    model.step = .style
+    model.goToStep(.style)
     snap("macos-style")
 
-    model.step = .content
+    model.goToStep(.content)
     snap("macos-content")
 
-    model.step = .export
+    model.goToStep(.export)
     snap("macos-export")
 
     win.appearance = NSAppearance(named: .darkAqua)
     hosting.appearance = win.appearance
     model.state.ui.dark_mode = true
-    model.step = .style
+    model.goToStep(.style)
     snap("macos-dark-style")
 
     exit(0)

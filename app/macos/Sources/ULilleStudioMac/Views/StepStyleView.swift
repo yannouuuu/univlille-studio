@@ -7,6 +7,8 @@ struct StepStyleView: View {
     Form {
       Section("Harmonie visuelle") {
         VStack(alignment: .leading, spacing: 10) {
+          StylePaletteStrip(style: model.state.style, docType: model.docType)
+
           Picker("Harmonie", selection: $model.selectedPreset) {
             ForEach(PresetChoice.allCases) { preset in
               Text(preset.label).tag(preset)

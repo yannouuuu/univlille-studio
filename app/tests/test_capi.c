@@ -64,6 +64,16 @@ int main(void) {
     UL_CHECK(ulc_copy_file(pdf_path, copied_pdf));
     UL_CHECK(ul_file_exists(copied_pdf));
     ulc_free_string(log);
+
+    /* Second warm compile reuses active_build_dir and intermediates cleanly. */
+    ulc_apply_preset(h, 1 /* SOBRE */);
+    log = nullptr;
+    pdf_path[0] = '\0';
+    bool ok_warm = ulc_compile_pdf(h, false, pdf_path, sizeof(pdf_path),
+                                   summary, sizeof(summary), &log, &kind);
+    UL_CHECK(ok_warm);
+    UL_CHECK(ul_file_exists(pdf_path));
+    ulc_free_string(log);
   }
 
   ul_remove_tree(tmp);

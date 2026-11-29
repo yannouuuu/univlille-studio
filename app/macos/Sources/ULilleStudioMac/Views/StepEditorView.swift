@@ -6,7 +6,7 @@ struct StepEditorView: View {
   var body: some View {
     switch model.step {
     case .document:
-      StepDocumentView(model: model)
+      EmptyView()
     case .style:
       StepStyleView(model: model)
     case .content:

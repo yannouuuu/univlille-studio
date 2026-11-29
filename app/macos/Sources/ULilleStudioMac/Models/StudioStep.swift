@@ -6,12 +6,23 @@ enum StudioStep: Int, CaseIterable, Identifiable, Codable, Sendable {
 
   var id: Int { rawValue }
 
+  var stepNumber: Int { rawValue + 1 }
+
   var title: String {
     switch self {
-    case .document: "Document"
+    case .document: "Gabarit"
     case .style: "Style"
     case .content: "Contenu"
     case .export: "Export"
+    }
+  }
+
+  var headline: String {
+    switch self {
+    case .document: "Choisir le modèle du document"
+    case .style: "Personnaliser la charte visuelle"
+    case .content: "Rédiger et structurer le contenu"
+    case .export: "Exporter le projet ou le PDF"
     }
   }
 

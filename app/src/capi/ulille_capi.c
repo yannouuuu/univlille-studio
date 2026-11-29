@@ -20,7 +20,10 @@
 struct UlStudioHandle {
   UlStudioCore core;
   UlMutex *mu;
+  UlMutex *compile_mu;
   char active_build_dir[4096];
+  int active_build_doc_type;
+  char active_build_assets[4096];
 };
 
 static char *dup_str(const char *s) {
@@ -36,6 +39,8 @@ UlStudioHandle *ulc_create(const char *assets_override) {
   UlStudioHandle *h = calloc(1, sizeof(*h));
   if (!h) return nullptr;
   h->mu = ul_mutex_new();
+  h->compile_mu = ul_mutex_new();
+  h->active_build_doc_type = -1;
   if (!ul_studio_core_init(&h->core, assets_override)) {
     /* Conserver un handle fonctionnel meme sans assets trouves (tests ou UI). */
     ul_project_init(&h->core.project);
@@ -50,6 +55,10 @@ void ulc_destroy(UlStudioHandle *handle) {
     handle->active_build_dir[0] = '\0';
   }
   ul_studio_core_free(&handle->core);
+  if (handle->compile_mu) {
+    ul_mutex_free(handle->compile_mu);
+    handle->compile_mu = nullptr;
+  }
   if (handle->mu) {
     ul_mutex_free(handle->mu);
     handle->mu = nullptr;
@@ -263,24 +272,59 @@ bool ulc_compile_pdf(UlStudioHandle *handle,
     return false;
   }
 
-  char work_dir[4096];
-  if (!ul_make_temp_dir("ulille-capi", work_dir, sizeof(work_dir))) {
-    ul_project_free(&snap);
-    if (out_summary && sum_cap > 0) {
-      snprintf(out_summary, sum_cap, "Impossible de créer le dossier temporaire.");
-    }
-    return false;
-  }
+  if (handle->compile_mu) ul_mutex_lock(handle->compile_mu);
 
-  if (!ul_project_stage_build_dir(&snap, assets, work_dir)) {
+  bool can_reuse = handle->active_build_dir[0] != '\0' &&
+                   ul_dir_exists(handle->active_build_dir) &&
+                   handle->active_build_doc_type == (int)snap.doc_type &&
+                   strcmp(handle->active_build_assets, assets) == 0;
+
+  char work_dir[4096];
+  if (can_reuse) {
+    snprintf(work_dir, sizeof(work_dir), "%s", handle->active_build_dir);
+    char *tex = ul_generate_main_tex(&snap);
+    char main_path[4096];
+    bool staged = tex &&
+                  ul_path_join(main_path, sizeof(main_path), work_dir, "main.tex") &&
+                  ul_write_file(main_path, tex, strlen(tex));
+    free(tex);
     ul_project_free(&snap);
-    ul_remove_tree(work_dir);
-    if (out_summary && sum_cap > 0) {
-      snprintf(out_summary, sum_cap, "Impossible de préparer les fichiers LaTeX.");
+    if (!staged) {
+      if (handle->compile_mu) ul_mutex_unlock(handle->compile_mu);
+      if (out_summary && sum_cap > 0) {
+        snprintf(out_summary, sum_cap, "Impossible de mettre à jour main.tex.");
+      }
+      return false;
     }
-    return false;
+  } else {
+    if (!ul_make_temp_dir("ulille-capi", work_dir, sizeof(work_dir))) {
+      ul_project_free(&snap);
+      if (handle->compile_mu) ul_mutex_unlock(handle->compile_mu);
+      if (out_summary && sum_cap > 0) {
+        snprintf(out_summary, sum_cap, "Impossible de créer le dossier temporaire.");
+      }
+      return false;
+    }
+
+    if (!ul_project_stage_build_dir(&snap, assets, work_dir)) {
+      ul_project_free(&snap);
+      ul_remove_tree(work_dir);
+      if (handle->compile_mu) ul_mutex_unlock(handle->compile_mu);
+      if (out_summary && sum_cap > 0) {
+        snprintf(out_summary, sum_cap, "Impossible de préparer les fichiers LaTeX.");
+      }
+      return false;
+    }
+    int staged_doc_type = (int)snap.doc_type;
+    ul_project_free(&snap);
+
+    if (handle->active_build_dir[0] && strcmp(handle->active_build_dir, work_dir) != 0) {
+      ul_remove_tree(handle->active_build_dir);
+    }
+    snprintf(handle->active_build_dir, sizeof(handle->active_build_dir), "%s", work_dir);
+    handle->active_build_doc_type = staged_doc_type;
+    snprintf(handle->active_build_assets, sizeof(handle->active_build_assets), "%s", assets);
   }
-  ul_project_free(&snap);
 
   UlCompileResult res = {0};
   bool ok = ul_compile_project_dir(work_dir, prefer_lualatex, 60000, nullptr, &res);
@@ -289,23 +333,11 @@ bool ulc_compile_pdf(UlStudioHandle *handle,
   if (out_summary && sum_cap > 0) snprintf(out_summary, sum_cap, "%s", res.summary);
   if (out_log && res.log) *out_log = dup_str(res.log);
 
-  if (ok && res.pdf_path[0]) {
-    if (out_pdf_path && pdf_cap > 0) {
-      snprintf(out_pdf_path, pdf_cap, "%s", res.pdf_path);
-    }
-    /* Remplace l'ancien dossier actif une fois le nouveau PDF pret. */
-    char old_dir[4096] = {0};
-    if (handle->mu) ul_mutex_lock(handle->mu);
-    snprintf(old_dir, sizeof(old_dir), "%s", handle->active_build_dir);
-    snprintf(handle->active_build_dir, sizeof(handle->active_build_dir), "%s", work_dir);
-    if (handle->mu) ul_mutex_unlock(handle->mu);
-    if (old_dir[0] && strcmp(old_dir, work_dir) != 0) {
-      ul_remove_tree(old_dir);
-    }
-  } else {
-    ul_remove_tree(work_dir);
+  if (ok && res.pdf_path[0] && out_pdf_path && pdf_cap > 0) {
+    snprintf(out_pdf_path, pdf_cap, "%s", res.pdf_path);
   }
 
+  if (handle->compile_mu) ul_mutex_unlock(handle->compile_mu);
   ul_compile_result_free(&res);
   return ok;
 }

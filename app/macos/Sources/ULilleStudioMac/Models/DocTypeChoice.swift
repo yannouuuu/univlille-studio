@@ -41,4 +41,8 @@ enum DocTypeChoice: String, CaseIterable, Identifiable, Sendable {
     case .presentation: "play.rectangle"
     }
   }
+
+  var formatBadge: String {
+    self == .presentation ? "16:9" : "A4"
+  }
 }

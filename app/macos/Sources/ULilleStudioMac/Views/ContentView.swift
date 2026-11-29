@@ -2,125 +2,109 @@ import SwiftUI
 
 struct ContentView: View {
   @Bindable var model: ProjectModel
-  @State private var columnVisibility: NavigationSplitViewVisibility = .all
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
-    NavigationSplitView(columnVisibility: $columnVisibility) {
-      StudioSidebarView(model: model)
-        .navigationSplitViewColumnWidth(min: 190, ideal: 215, max: 260)
-    } detail: {
-      PDFPreviewPane(model: model)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    Group {
+      if model.step == .document {
+        StepDocumentView(model: model)
+          .transition(stepTransition)
+      } else {
+        HSplitView {
+          StepEditorView(model: model)
+            .frame(minWidth: 360, idealWidth: 420, maxWidth: 520, maxHeight: .infinity)
+
+          PDFPreviewPane(model: model)
+            .frame(minWidth: 420, maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .transition(stepTransition)
+      }
     }
-    .navigationSplitViewStyle(.balanced)
-    .inspector(isPresented: $model.showInspector) {
-      StudioInspectorView(model: model)
-        .inspectorColumnWidth(min: 360, ideal: 420, max: 520)
+    .animation(reduceMotion ? nil : .smooth(duration: 0.26), value: model.step)
+    .safeAreaInset(edge: .bottom, spacing: 0) {
+      GuidedFooterBar(model: model)
     }
-    .navigationTitle(model.docType.title)
-    .navigationSubtitle(model.step.title)
+    .navigationTitle("ULille Studio")
+    .navigationSubtitle(
+      model.step == .document
+        ? "Choisir un gabarit"
+        : "\(model.docType.title) — \(model.step.title)"
+    )
     .toolbar {
-      if model.pageCount > 0 {
-        ToolbarItemGroup(placement: .principal) {
-          Button("Page précédente", systemImage: "chevron.left", action: model.previousPage)
-            .disabled(model.currentPageIndex <= 0)
+      ToolbarItem(placement: .principal) {
+        StepNavigationBar(model: model)
+      }
 
-          Text("\(model.currentPageIndex + 1) / \(model.pageCount)")
-            .font(.callout.monospaced().weight(.medium))
-            .monospacedDigit()
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 4)
+      if model.step != .document {
+        if model.pageCount > 0 {
+          ToolbarItemGroup(placement: .primaryAction) {
+            Button("Page précédente", systemImage: "chevron.left", action: model.previousPage)
+              .disabled(model.currentPageIndex <= 0)
 
-          Button("Page suivante", systemImage: "chevron.right", action: model.nextPage)
-            .disabled(model.currentPageIndex + 1 >= model.pageCount)
+            Text("\(model.currentPageIndex + 1) / \(model.pageCount)")
+              .font(.callout.monospaced().weight(.medium))
+              .monospacedDigit()
+              .foregroundStyle(.secondary)
+              .padding(.horizontal, 4)
+
+            Button("Page suivante", systemImage: "chevron.right", action: model.nextPage)
+              .disabled(model.currentPageIndex + 1 >= model.pageCount)
+          }
+
+          #if compiler(>=6.2)
+          if #available(macOS 26.0, *) {
+            ToolbarSpacer(.fixed, placement: .primaryAction)
+          }
+          #endif
         }
-      }
 
-      ToolbarItemGroup(placement: .primaryAction) {
-        Button("Réduire", systemImage: "minus.magnifyingglass", action: model.zoomOut)
+        ToolbarItemGroup(placement: .primaryAction) {
+          Button("Réduire", systemImage: "minus.magnifyingglass", action: model.zoomOut)
 
-        Button(
-          "Ajuster",
-          systemImage: model.fitToWidth
-            ? "arrow.up.left.and.arrow.down.right.circle.fill"
-            : "arrow.up.left.and.arrow.down.right",
-          action: model.toggleFitToWidth
-        )
-        .help("Ajuster à la fenêtre")
+          Button(
+            "Ajuster",
+            systemImage: model.fitToWidth
+              ? "arrow.up.left.and.arrow.down.right.circle.fill"
+              : "arrow.up.left.and.arrow.down.right",
+            action: model.toggleFitToWidth
+          )
+          .help("Ajuster à la fenêtre")
 
-        Button("Agrandir", systemImage: "plus.magnifyingglass", action: model.zoomIn)
+          Button("Agrandir", systemImage: "plus.magnifyingglass", action: model.zoomIn)
 
-        Button("Recompiler", systemImage: "arrow.clockwise", action: model.recompileNow)
-          .help("Recompiler le PDF (⌘R)")
-      }
+          Button("Recompiler", systemImage: "arrow.clockwise", action: model.recompileNow)
+            .help("Recompiler le PDF (⌘R)")
+        }
 
-      if case .compiling = model.compileState {
         #if compiler(>=6.2)
         if #available(macOS 26.0, *) {
           ToolbarSpacer(.fixed, placement: .primaryAction)
         }
         #endif
-        ToolbarItem(placement: .primaryAction) {
-          ProgressView()
-            .controlSize(.small)
-            .help("Compilation LaTeX en cours…")
-        }
-        .ulHiddenSharedBackground()
-      } else if case let .error(summary) = model.compileState {
-        #if compiler(>=6.2)
-        if #available(macOS 26.0, *) {
-          ToolbarSpacer(.fixed, placement: .primaryAction)
-        }
-        #endif
+      }
+
+      if case let .error(summary) = model.compileState {
         ToolbarItem(placement: .primaryAction) {
           Button("Erreur LaTeX", systemImage: "exclamationmark.triangle.fill", action: model.openLogSheet)
             .tint(.red)
             .help(summary)
         }
-      }
 
-      #if compiler(>=6.2)
-      if #available(macOS 26.0, *) {
-        ToolbarSpacer(.fixed, placement: .primaryAction)
+        #if compiler(>=6.2)
+        if #available(macOS 26.0, *) {
+          ToolbarSpacer(.fixed, placement: .primaryAction)
+        }
+        #endif
       }
-      #endif
 
       ToolbarItem(placement: .primaryAction) {
-        Button(
-          model.state.ui.dark_mode ? "Apparence claire" : "Apparence sombre",
-          systemImage: model.state.ui.dark_mode ? "sun.max" : "moon",
-          action: model.toggleDarkMode
-        )
-        .help("Basculer clair / sombre (⌘⇧D)")
-      }
-
-      #if compiler(>=6.2)
-      if #available(macOS 26.0, *) {
-        ToolbarSpacer(.fixed, placement: .primaryAction)
-      }
-      #endif
-
-      ToolbarItem(placement: .primaryAction) {
-        Button("Exporter", systemImage: "square.and.arrow.up", action: model.exportZIPInteractive)
-          .ulGlassButton(.prominent)
-          .tint(ULBrand.indigo)
-          .help("Exporter l'archive Overleaf (⌘E)")
-      }
-
-      #if compiler(>=6.2)
-      if #available(macOS 26.0, *) {
-        ToolbarSpacer(.fixed, placement: .primaryAction)
-      }
-      #endif
-
-      ToolbarItem(placement: .primaryAction) {
-        Button("Inspecteur", systemImage: "sidebar.trailing", action: model.toggleInspector)
-          .help("Afficher ou masquer l'inspecteur (⌥⌘I)")
+        Button("Paramètres", systemImage: "gearshape", action: model.openSettingsSheet)
+          .help("Paramètres, langue et compilation (⌘,)")
       }
     }
     .preferredColorScheme(model.state.ui.dark_mode ? .dark : .light)
-    .sheet(isPresented: $model.showAboutSheet) {
-      AboutSheet()
+    .sheet(isPresented: $model.showSettingsSheet) {
+      SettingsSheet(model: model)
     }
     .sheet(isPresented: $model.showLogSheet) {
       CompilerLogSheet(logText: model.compileLog, onCopy: model.copyLogToClipboard)
@@ -128,5 +112,15 @@ struct ContentView: View {
     .task {
       await model.compileIfIdle()
     }
+  }
+
+  private var stepTransition: AnyTransition {
+    if reduceMotion {
+      return .opacity
+    }
+    return .asymmetric(
+      insertion: .move(edge: model.transitionForward ? .trailing : .leading).combined(with: .opacity),
+      removal: .move(edge: model.transitionForward ? .leading : .trailing).combined(with: .opacity)
+    )
   }
 }

@@ -20,9 +20,13 @@ final class ProjectModel {
   var zoomScale: Double = 1.0
   var fitToWidth: Bool = true
   var compileLog: String = ""
-  var showAboutSheet: Bool = false
+  var showSettingsSheet: Bool = false
   var showLogSheet: Bool = false
-  var showInspector: Bool = true
+  var transitionForward: Bool = true
+  var isUpdatingPreview: Bool = false
+  var previewRevision: Int = 0
+  var showUpdatedToast: Bool = false
+  var hasCompletedInitialCompile: Bool = false
   var snapshotRasterMode: Bool = false {
     didSet { refreshSnapshotCache() }
   }
@@ -35,6 +39,7 @@ final class ProjectModel {
   private let compiler: LatexCompiler
   private var compileTask: Task<Void, Never>?
   private var persistTask: Task<Void, Never>?
+  private var toastTask: Task<Void, Never>?
   private var isSyncingFromC = false
   private var lastSyncedState: StudioStateDTO = StudioStateDTO()
 
@@ -48,17 +53,20 @@ final class ProjectModel {
   var step: StudioStep {
     get { StudioStep(rawValue: state.ui.step) ?? .document }
     set {
+      guard newValue != step else { return }
+      transitionForward = newValue.rawValue >= step.rawValue
       state.ui.step = newValue.rawValue
       commitChanges(recompile: false)
     }
   }
 
-  var selectedStep: StudioStep? {
-    get { step }
+  var darkModeEnabled: Bool {
+    get { state.ui.dark_mode }
     set {
-      if let newValue {
-        step = newValue
-      }
+      guard newValue != state.ui.dark_mode else { return }
+      state.ui.dark_mode = newValue
+      syncWindowAppearance()
+      commitChanges(recompile: false)
     }
   }
 
@@ -106,15 +114,6 @@ final class ProjectModel {
 
   var pageCount: Int {
     pdfDocument?.pageCount ?? 0
-  }
-
-  var itemCountBadge: Int {
-    switch docType {
-    case .rapport: state.rapport.sections.count
-    case .lettre: 0
-    case .compteRendu: state.compte_rendu.sections.count
-    case .presentation: state.presentation.slides.count
-    }
   }
 
   var contentSnapshot: ContentSnapshot {
@@ -188,7 +187,7 @@ final class ProjectModel {
     lastSyncedState.validation = decoded.validation
   }
 
-  func commitChanges(recompile: Bool = true) {
+  func commitChanges(recompile: Bool = true, fast: Bool = false) {
     guard !isSyncingFromC else { return }
     lastSyncedState = state
     var copy = state
@@ -203,7 +202,7 @@ final class ProjectModel {
     reloadValidationFromC()
     schedulePersist()
     if recompile {
-      scheduleCompile()
+      scheduleCompile(fast: fast)
     }
   }
 
@@ -213,7 +212,7 @@ final class ProjectModel {
        state.style.preset != PresetChoice.personnalise.rawValue {
       state.style.preset = PresetChoice.personnalise.rawValue
     }
-    commitChanges(recompile: true)
+    commitChanges(recompile: true, fast: true)
   }
 
   func handleContentChange() {
@@ -230,11 +229,12 @@ final class ProjectModel {
     guard next != docType else { return }
     state.doc_type = next.rawValue
     state.meta.slug = ""
+    currentPageIndex = 0
     commitChanges(recompile: false)
     ulc_reset_content(handle, next.cIndex, language.cIndex)
     reloadFromC()
     schedulePersist()
-    scheduleCompile()
+    scheduleCompile(fast: true)
   }
 
   func selectLanguage(_ next: LanguageChoice) {
@@ -244,14 +244,14 @@ final class ProjectModel {
     ulc_reset_content(handle, docType.cIndex, next.cIndex)
     reloadFromC()
     schedulePersist()
-    scheduleCompile()
+    scheduleCompile(fast: true)
   }
 
   func applyPreset(_ preset: PresetChoice) {
     ulc_apply_preset(handle, preset.cIndex)
     reloadFromC()
     schedulePersist()
-    scheduleCompile()
+    scheduleCompile(fast: true)
   }
 
   func resetCurrentContent() {
@@ -276,15 +276,21 @@ final class ProjectModel {
 
   // MARK: - Navigation & View Actions
 
+  func goToStep(_ next: StudioStep) {
+    guard next != step else { return }
+    transitionForward = next.rawValue >= step.rawValue
+    step = next
+  }
+
   func goToPreviousStep() {
     if let prev = StudioStep(rawValue: step.rawValue - 1) {
-      step = prev
+      goToStep(prev)
     }
   }
 
   func goToNextStep() {
     if let next = StudioStep(rawValue: step.rawValue + 1) {
-      step = next
+      goToStep(next)
     }
   }
 
@@ -324,16 +330,12 @@ final class ProjectModel {
     }
   }
 
-  func toggleInspector() {
-    showInspector.toggle()
+  func openSettingsSheet() {
+    showSettingsSheet = true
   }
 
   func openLogSheet() {
     showLogSheet = true
-  }
-
-  func openAboutSheet() {
-    showAboutSheet = true
   }
 
   func copyLogToClipboard() {
@@ -413,11 +415,14 @@ final class ProjectModel {
     }
   }
 
-  func scheduleCompile(immediate: Bool = false) {
+  func scheduleCompile(immediate: Bool = false, fast: Bool = false) {
+    toastTask?.cancel()
+    showUpdatedToast = false
+    isUpdatingPreview = true
     compileTask?.cancel()
     compileTask = Task { [weak self] in
       if !immediate {
-        try? await Task.sleep(for: .milliseconds(420))
+        try? await Task.sleep(for: .milliseconds(fast ? 160 : 320))
       }
       guard !Task.isCancelled, let self else { return }
       await self.runCompileNow()
@@ -427,6 +432,7 @@ final class ProjectModel {
   func runCompileNow() async {
     let detected = String(cString: ulc_detect_compiler_name(false))
     if detected == "none" {
+      isUpdatingPreview = false
       compileState = .unavailable
       return
     }
@@ -438,7 +444,8 @@ final class ProjectModel {
     compileLog = result.log
 
     if result.ok, !result.pdfPath.isEmpty,
-       let doc = PDFDocument(url: URL(filePath: result.pdfPath)) {
+       let data = try? Data(contentsOf: URL(filePath: result.pdfPath)),
+       let doc = PDFDocument(data: data) {
       compiledPDFPath = result.pdfPath
       let count = doc.pageCount
       if currentPageIndex >= count {
@@ -446,10 +453,28 @@ final class ProjectModel {
       }
       pdfDocument = doc
       refreshSnapshotCache()
+      isUpdatingPreview = false
+      previewRevision += 1
       let cname = result.compilerKind == 2 ? "LuaLaTeX" : "Tectonic"
       compileState = .ready(compiler: cname, pageCount: count)
+
+      if hasCompletedInitialCompile, !snapshotRasterMode {
+        flashUpdatedToast()
+      }
+      hasCompletedInitialCompile = true
     } else {
+      isUpdatingPreview = false
       compileState = .error(summary: result.summary.isEmpty ? "Erreur LaTeX" : result.summary)
+    }
+  }
+
+  private func flashUpdatedToast() {
+    toastTask?.cancel()
+    showUpdatedToast = true
+    toastTask = Task { [weak self] in
+      try? await Task.sleep(for: .milliseconds(1200))
+      guard !Task.isCancelled, let self else { return }
+      self.showUpdatedToast = false
     }
   }
 

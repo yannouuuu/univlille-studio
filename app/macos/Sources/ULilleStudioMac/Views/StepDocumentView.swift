@@ -1,67 +1,43 @@
 import SwiftUI
 
 struct StepDocumentView: View {
-  @Bindable var model: ProjectModel
+  let model: ProjectModel
+
+  private let columns = [
+    GridItem(.adaptive(minimum: 270, maximum: 360), spacing: 18),
+  ]
 
   var body: some View {
-    Form {
-      Section {
-        VStack(spacing: 10) {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: 6) {
+          Text("Choisissez votre modèle")
+            .font(.largeTitle.bold())
+          Text("Sélectionnez un gabarit conforme à la charte Université de Lille pour démarrer votre document.")
+            .font(.body)
+            .foregroundStyle(.secondary)
+        }
+
+        LazyVGrid(columns: columns, spacing: 18) {
           ForEach(DocTypeChoice.allCases) { choice in
-            DocTypeRow(
+            DocTypeCard(
               choice: choice,
-              selected: model.docType == choice
-            ) {
-              model.selectDocType(choice)
-            }
+              selected: model.docType == choice,
+              onSelect: {
+                model.selectDocType(choice)
+              },
+              onContinue: {
+                model.selectDocType(choice)
+                model.goToStep(.style)
+              }
+            )
           }
         }
-        .padding(.vertical, 4)
-      } header: {
-        Text("Type de document")
-      } footer: {
-        Text("Chaque gabarit génère un projet autonome prêt pour Overleaf, Tectonic ou LuaLaTeX.")
       }
-
-      Section("Langue de rédaction") {
-        Picker("Langue", selection: $model.selectedLanguage) {
-          ForEach(LanguageChoice.allCases) { lang in
-            Text(lang.label).tag(lang)
-          }
-        }
-        .pickerStyle(.segmented)
-      }
-
-      Section("Établissement") {
-        HStack(spacing: 12) {
-          ZStack {
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-              .fill(ULBrand.bleuHorizon)
-              .frame(width: 34, height: 34)
-            Text("UL")
-              .font(.caption)
-              .bold()
-              .foregroundStyle(ULBrand.beigeSerein)
-          }
-          .accessibilityHidden(true)
-
-          VStack(alignment: .leading, spacing: 2) {
-            Text("Université de Lille")
-              .font(.body.weight(.semibold))
-            Text("42 rue Paul Duez, 59000 Lille — charte officielle")
-              .font(.caption)
-              .foregroundStyle(.secondary)
-          }
-
-          Spacer()
-
-          Image(systemName: "checkmark.circle.fill")
-            .foregroundStyle(ULBrand.indigo)
-            .accessibilityHidden(true)
-        }
-        .padding(.vertical, 2)
-      }
+      .frame(maxWidth: 820)
+      .padding(.horizontal, 36)
+      .padding(.vertical, 32)
+      .frame(maxWidth: .infinity)
     }
-    .formStyle(.grouped)
   }
 }

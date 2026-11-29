@@ -18,7 +18,7 @@ struct ContentView: View {
               StepEditorView(model: model)
             }
           }
-          .frame(minWidth: 380, idealWidth: 460, maxWidth: 580, maxHeight: .infinity)
+          .frame(minWidth: 460, idealWidth: 600, maxWidth: 820, maxHeight: .infinity)
 
           PDFPreviewPane(model: model)
             .frame(minWidth: 420, maxWidth: .infinity, maxHeight: .infinity)

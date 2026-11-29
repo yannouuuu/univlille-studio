@@ -20,7 +20,21 @@ struct NativePDFKitView: NSViewRepresentable {
     view.displaysAsBook = false
     view.backgroundColor = .clear
     view.autoScales = fitToWidth
+
+    context.coordinator.suppressNotifications = true
     view.document = document
+
+    if document.pageCount > 0 {
+      let targetIdx = min(max(0, pageIndex), document.pageCount - 1)
+      if let targetPage = document.page(at: targetIdx) {
+        view.go(to: targetPage)
+      }
+    }
+
+    let coordinator = context.coordinator
+    Task { @MainActor [weak coordinator] in
+      coordinator?.suppressNotifications = false
+    }
 
     NotificationCenter.default.addObserver(
       context.coordinator,
@@ -33,9 +47,56 @@ struct NativePDFKitView: NSViewRepresentable {
 
   func updateNSView(_ view: PDFView, context: Context) {
     context.coordinator.parent = self
-    if view.document !== document {
+    let documentChanged = view.document !== document
+
+    if documentChanged {
+      let scrollView = view.subviews.first(where: { $0 is NSScrollView }) as? NSScrollView
+      let savedOrigin = scrollView?.contentView.bounds.origin
+      let activeIdx: Int? = view.document.flatMap { oldDoc in
+        guard let cur = view.currentPage else { return nil }
+        let idx = oldDoc.index(for: cur)
+        return idx == NSNotFound ? nil : idx
+      }
+
+      let count = document.pageCount
+      let targetIdx = count > 0 ? min(max(0, activeIdx ?? pageIndex), count - 1) : 0
+
+      context.coordinator.suppressNotifications = true
       view.document = document
+      view.autoScales = fitToWidth
+      if !fitToWidth {
+        view.scaleFactor = CGFloat(zoomScale)
+      }
+      if count > 0, let targetPage = document.page(at: targetIdx) {
+        view.go(to: targetPage)
+      }
+      view.layoutSubtreeIfNeeded()
+
+      if let scrollView, let savedOrigin, let docView = scrollView.documentView {
+        let clipBounds = scrollView.contentView.bounds
+        let maxX = max(0, docView.bounds.width - clipBounds.width)
+        let maxY = max(0, docView.bounds.height - clipBounds.height)
+        let clampedOrigin = NSPoint(
+          x: min(max(0, savedOrigin.x), maxX),
+          y: min(max(0, savedOrigin.y), maxY)
+        )
+        scrollView.contentView.scroll(to: clampedOrigin)
+        scrollView.reflectScrolledClipView(scrollView.contentView)
+      }
+
+      if targetIdx != pageIndex {
+        Task { @MainActor [weak coordinator = context.coordinator] in
+          coordinator?.parent.pageIndex = targetIdx
+        }
+      }
+
+      let coordinator = context.coordinator
+      Task { @MainActor [weak coordinator] in
+        coordinator?.suppressNotifications = false
+      }
+      return
     }
+
     if view.autoScales != fitToWidth {
       view.autoScales = fitToWidth
     }
@@ -48,9 +109,12 @@ struct NativePDFKitView: NSViewRepresentable {
        pageIndex < doc.pageCount,
        let target = doc.page(at: pageIndex),
        view.currentPage != target {
-      context.coordinator.ignoreNextNotification = true
+      context.coordinator.suppressNotifications = true
       view.go(to: target)
-      context.coordinator.ignoreNextNotification = false
+      let coordinator = context.coordinator
+      Task { @MainActor [weak coordinator] in
+        coordinator?.suppressNotifications = false
+      }
     }
   }
 
@@ -61,7 +125,7 @@ struct NativePDFKitView: NSViewRepresentable {
   @MainActor
   final class Coordinator: NSObject {
     var parent: NativePDFKitView
-    var ignoreNextNotification = false
+    var suppressNotifications = false
 
     init(_ parent: NativePDFKitView) {
       self.parent = parent
@@ -72,14 +136,15 @@ struct NativePDFKitView: NSViewRepresentable {
     }
 
     @objc func pageChanged(_ note: Notification) {
-      guard !ignoreNextNotification,
+      guard !suppressNotifications,
             let view = note.object as? PDFView,
             let doc = view.document,
             let current = view.currentPage else { return }
       let idx = doc.index(for: current)
       if idx != NSNotFound, idx != parent.pageIndex {
         Task { @MainActor [weak self] in
-          self?.parent.pageIndex = idx
+          guard let self, !self.suppressNotifications else { return }
+          self.parent.pageIndex = idx
         }
       }
     }

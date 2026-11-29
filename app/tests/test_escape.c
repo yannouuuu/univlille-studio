@@ -58,6 +58,23 @@ int main(void) {
   UL_CHECK(strstr(s8, "\\begin{quote}") != nullptr);
   free(s8);
 
+  char *s9 = ul_latex_escape_rich_inline("__Souligne__ [color=#5862ed]Indigo[/color]");
+  UL_CHECK(s9 != nullptr);
+  UL_CHECK(strstr(s9, "\\underline{Souligne}") != nullptr);
+  UL_CHECK(strstr(s9, "\\textcolor[HTML]{5862ED}{Indigo}") != nullptr);
+  free(s9);
+
+  char *s10 = ul_latex_escape_rich_body(
+      "::center Titre centre\n::right A droite\n@@block(x=0.52,y=0.24,w=0.38,bg=#faf0e1,fg=#000037) Bloc **mobile**@@");
+  UL_CHECK(s10 != nullptr);
+  UL_CHECK(strstr(s10, "\\begin{center}") != nullptr);
+  UL_CHECK(strstr(s10, "\\begin{flushright}") != nullptr);
+  UL_CHECK(strstr(s10, "\\definecolor{ulblkbg}{HTML}{FAF0E1}") != nullptr);
+  UL_CHECK(strstr(s10, "\\begin{tikzpicture}[remember picture,overlay]") != nullptr);
+  UL_CHECK(strstr(s10, "xshift=0.52\\paperwidth") != nullptr);
+  UL_CHECK(strstr(s10, "Bloc \\textbf{mobile}") != nullptr);
+  free(s10);
+
   printf("PASS test_escape\n");
   return 0;
 }

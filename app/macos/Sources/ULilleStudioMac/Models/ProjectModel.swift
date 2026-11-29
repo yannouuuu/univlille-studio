@@ -462,6 +462,15 @@ final class ProjectModel {
     commitChanges(fast: true)
   }
 
+  func reorderReportSection(draggedID: UUID, to targetID: UUID) {
+    guard draggedID != targetID,
+          let from = state.rapport.sections.firstIndex(where: { $0.id == draggedID }),
+          let to = state.rapport.sections.firstIndex(where: { $0.id == targetID }) else { return }
+    state.rapport.sections.move(fromOffsets: IndexSet(integer: from), toOffset: to > from ? to + 1 : to)
+    selectedChapterIndex = to
+    commitChanges(fast: true)
+  }
+
   func addParticipant() {
     state.compte_rendu.participants.append(
       ParticipantItemDTO(name: "Nouvelle personne", role: "Fonction", present: true)
@@ -495,6 +504,15 @@ final class ProjectModel {
           state.compte_rendu.sections.indices.contains(target) else { return }
     state.compte_rendu.sections.swapAt(index, target)
     selectedAgendaIndex = target
+    commitChanges(fast: true)
+  }
+
+  func reorderCompteRenduSection(draggedID: UUID, to targetID: UUID) {
+    guard draggedID != targetID,
+          let from = state.compte_rendu.sections.firstIndex(where: { $0.id == draggedID }),
+          let to = state.compte_rendu.sections.firstIndex(where: { $0.id == targetID }) else { return }
+    state.compte_rendu.sections.move(fromOffsets: IndexSet(integer: from), toOffset: to > from ? to + 1 : to)
+    selectedAgendaIndex = to
     commitChanges(fast: true)
   }
 
@@ -547,6 +565,15 @@ final class ProjectModel {
           state.presentation.slides.indices.contains(target) else { return }
     state.presentation.slides.swapAt(index, target)
     selectedSlideIndex = target
+    commitChanges(fast: true)
+  }
+
+  func reorderSlide(draggedID: UUID, to targetID: UUID) {
+    guard draggedID != targetID,
+          let from = state.presentation.slides.firstIndex(where: { $0.id == draggedID }),
+          let to = state.presentation.slides.firstIndex(where: { $0.id == targetID }) else { return }
+    state.presentation.slides.move(fromOffsets: IndexSet(integer: from), toOffset: to > from ? to + 1 : to)
+    selectedSlideIndex = to
     commitChanges(fast: true)
   }
 

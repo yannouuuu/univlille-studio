@@ -73,12 +73,20 @@ enum HTMLExporter {
           background: rgba(88, 98, 237, 0.06);
         }
         .sheet {
+          position: relative;
           max-width: 820px;
           margin: 0 auto 28px;
           background: var(--fond);
           border-radius: 6px;
           box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
           padding: 48px 56px;
+        }
+        .canvas-block {
+          position: absolute;
+          padding: 10px 12px;
+          border-radius: 6px;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10);
+          font-size: 0.92em;
         }
         .cover {
           padding: 0;
@@ -267,12 +275,19 @@ enum HTMLExporter {
       if !slide.subtitle.isEmpty {
         html += "<p><em>\(escapeHTML(slide.subtitle))</em></p>"
       }
-      let lines = slide.body
+      let decoded = CanvasBlockCodec.decode(slide.body)
+      let lines = decoded.prose
         .split(separator: "\n", omittingEmptySubsequences: true)
         .map { line -> String in
           let trimmed = line.trimmingCharacters(in: .whitespaces)
           if trimmed.hasPrefix("- ") || trimmed.hasPrefix("* ") {
             return String(trimmed.dropFirst(2))
+          }
+          if trimmed.hasPrefix("::center ") {
+            return String(trimmed.dropFirst("::center ".count))
+          }
+          if trimmed.hasPrefix("::right ") {
+            return String(trimmed.dropFirst("::right ".count))
           }
           return trimmed
         }
@@ -288,6 +303,9 @@ enum HTMLExporter {
       }
       if !slide.block_title.isEmpty {
         html += "<div class=\"slide-block\"><strong>\(escapeHTML(slide.block_title))</strong>\(renderRichBody(slide.block_body))</div>"
+      }
+      for blk in decoded.blocks {
+        html += renderCanvasBlockHTML(blk)
       }
       html += "</section>"
     }
@@ -322,8 +340,17 @@ enum HTMLExporter {
     let lines = input.replacingOccurrences(of: "\r", with: "").components(separatedBy: "\n")
     for line in lines {
       let trimmed = line.trimmingCharacters(in: .whitespaces)
-      if trimmed.isEmpty {
+      if let blk = CanvasBlockCodec.parseLine(trimmed) {
         closeBlock()
+        out += renderCanvasBlockHTML(blk)
+      } else if trimmed.isEmpty {
+        closeBlock()
+      } else if line.hasPrefix("::center ") {
+        closeBlock()
+        out += "<p style=\"text-align:center\">\(renderRichInline(String(line.dropFirst("::center ".count))))</p>"
+      } else if line.hasPrefix("::right ") {
+        closeBlock()
+        out += "<p style=\"text-align:right\">\(renderRichInline(String(line.dropFirst("::right ".count))))</p>"
       } else if line.hasPrefix("### ") {
         closeBlock()
         out += "<h3>\(renderRichInline(String(line.dropFirst(4))))</h3>"
@@ -375,11 +402,35 @@ enum HTMLExporter {
     var idx = text.startIndex
     while idx < text.endIndex {
       let rem = text[idx...]
+      if rem.hasPrefix("[color=#"),
+         text.distance(from: idx, to: text.endIndex) >= 16,
+         let openEnd = text.index(idx, offsetBy: 14, limitedBy: text.endIndex),
+         text[openEnd] == "]" {
+        let hexStart = text.index(idx, offsetBy: 7)
+        let hexCode = String(text[hexStart..<openEnd])
+        let contentStart = text.index(after: openEnd)
+        if hexCode.dropFirst().allSatisfy(\.isHexDigit),
+           let close = text[contentStart...].range(of: "[/color]"),
+           close.lowerBound > contentStart {
+          let inner = String(text[contentStart..<close.lowerBound])
+          out += "<span style=\"color:\(hexCode.uppercased())\">\(renderRichInline(inner))</span>"
+          idx = close.upperBound
+          continue
+        }
+      }
       if rem.hasPrefix("**"),
          let close = text[text.index(idx, offsetBy: 2)...].range(of: "**"),
          close.lowerBound > text.index(idx, offsetBy: 2) {
         let inner = String(text[text.index(idx, offsetBy: 2)..<close.lowerBound])
         out += "<strong>\(renderRichInline(inner))</strong>"
+        idx = close.upperBound
+        continue
+      }
+      if rem.hasPrefix("__"),
+         let close = text[text.index(idx, offsetBy: 2)...].range(of: "__"),
+         close.lowerBound > text.index(idx, offsetBy: 2) {
+        let inner = String(text[text.index(idx, offsetBy: 2)..<close.lowerBound])
+        out += "<u>\(renderRichInline(inner))</u>"
         idx = close.upperBound
         continue
       }
@@ -419,6 +470,13 @@ enum HTMLExporter {
       idx = text.index(after: idx)
     }
     return out
+  }
+
+  private static func renderCanvasBlockHTML(_ block: CanvasBlock) -> String {
+    let left = Int((block.xPercent * 100.0).rounded())
+    let top = Int((block.yPercent * 100.0).rounded())
+    let width = Int((block.widthPercent * 100.0).rounded())
+    return "<div class=\"canvas-block\" style=\"left:\(left)%;top:\(top)%;width:\(width)%;background:\(escapeHTML(block.bgHex));color:\(escapeHTML(block.fgHex));\">\(renderRichInline(block.text))</div>"
   }
 
   private static func escapeHTML(_ text: String) -> String {

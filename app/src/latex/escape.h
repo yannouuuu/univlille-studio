@@ -25,4 +25,8 @@ char *ul_latex_escape_rich_inline(const char *input);
  * en LaTeX sûr sans casser la numérotation ni les sommaires automatiques. */
 char *ul_latex_escape_rich_body(const char *input);
 
+/* Transcrit une ligne @@block(x=...,y=...,w=...,bg=#...,fg=#...) Text@@ en
+ * bloc TikZ positionne sur la page. Retourne nullptr si la ligne n'est pas un bloc. */
+char *ul_latex_escape_canvas_block(const char *line);
+
 #endif

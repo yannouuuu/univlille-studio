@@ -217,8 +217,7 @@ static void gen_compte_rendu(TexOut *o, const UlProject *p) {
 }
 
 static void emit_slide_bullets(TexOut *o, const char *body, const char *alert_text) {
-  if ((!body || !body[0]) && (!alert_text || !alert_text[0])) return;
-  out_fmt(o, "\\begin{itemize}\n");
+  bool has_bullets = false;
   if (body && body[0]) {
     const char *p = body;
     while (*p) {
@@ -230,31 +229,93 @@ static void emit_slide_bullets(TexOut *o, const char *body, const char *alert_te
         start++;
         len--;
       }
-      if (len >= 2 && ((start[0] == '-' && start[1] == ' ') || (start[0] == '*' && start[1] == ' '))) {
-        start += 2;
-        len -= 2;
+      if (len > 0 && !(len >= 8 && memcmp(start, "@@block(", 8) == 0)) {
+        has_bullets = true;
+        break;
       }
-      if (len > 0) {
-        char *line = malloc(len + 1);
-        if (line) {
-          memcpy(line, start, len);
-          line[len] = '\0';
-          char *esc = ul_latex_escape_rich_inline(line);
-          out_fmt(o, "  \\item %s\n", esc);
-          free(esc);
-          free(line);
+      if (!nl) break;
+      p = nl + 1;
+    }
+  }
+  if (alert_text && alert_text[0]) has_bullets = true;
+
+  if (has_bullets) {
+    out_fmt(o, "\\begin{itemize}\n");
+    if (body && body[0]) {
+      const char *p = body;
+      while (*p) {
+        const char *nl = strchr(p, '\n');
+        size_t len = nl ? (size_t)(nl - p) : strlen(p);
+        while (len > 0 && (p[len - 1] == '\r' || p[len - 1] == ' ')) len--;
+        const char *start = p;
+        while (len > 0 && (*start == ' ' || *start == '\t')) {
+          start++;
+          len--;
+        }
+        if (len > 0 && !(len >= 8 && memcmp(start, "@@block(", 8) == 0)) {
+          if (len >= 2 && ((start[0] == '-' && start[1] == ' ') || (start[0] == '*' && start[1] == ' '))) {
+            start += 2;
+            len -= 2;
+          } else if (len >= 9 && memcmp(start, "::center ", 9) == 0) {
+            start += 9;
+            len -= 9;
+          } else if (len >= 8 && memcmp(start, "::right ", 8) == 0) {
+            start += 8;
+            len -= 8;
+          }
+          if (len > 0) {
+            char *line = malloc(len + 1);
+            if (line) {
+              memcpy(line, start, len);
+              line[len] = '\0';
+              char *esc = ul_latex_escape_rich_inline(line);
+              out_fmt(o, "  \\item %s\n", esc);
+              free(esc);
+              free(line);
+            }
+          }
+        }
+        if (!nl) break;
+        p = nl + 1;
+      }
+    }
+    if (alert_text && alert_text[0]) {
+      char *ea = ul_latex_escape_rich_inline(alert_text);
+      out_fmt(o, "  \\item \\alert{%s}\n", ea);
+      free(ea);
+    }
+    out_fmt(o, "\\end{itemize}\n");
+  }
+
+  /* Emit draggable canvas blocks on the slide after itemize cleanly */
+  if (body && body[0]) {
+    const char *p = body;
+    while (*p) {
+      const char *nl = strchr(p, '\n');
+      size_t len = nl ? (size_t)(nl - p) : strlen(p);
+      while (len > 0 && (p[len - 1] == '\r' || p[len - 1] == ' ')) len--;
+      const char *start = p;
+      while (len > 0 && (*start == ' ' || *start == '\t')) {
+        start++;
+        len--;
+      }
+      if (len >= 8 && memcmp(start, "@@block(", 8) == 0) {
+        char *raw = malloc(len + 1);
+        if (raw) {
+          memcpy(raw, start, len);
+          raw[len] = '\0';
+          char *tikz = ul_latex_escape_canvas_block(raw);
+          if (tikz) {
+            out_fmt(o, "%s", tikz);
+            free(tikz);
+          }
+          free(raw);
         }
       }
       if (!nl) break;
       p = nl + 1;
     }
   }
-  if (alert_text && alert_text[0]) {
-    char *ea = ul_latex_escape_rich_inline(alert_text);
-    out_fmt(o, "  \\item \\alert{%s}\n", ea);
-    free(ea);
-  }
-  out_fmt(o, "\\end{itemize}\n");
 }
 
 static void gen_presentation(TexOut *o, const UlProject *p) {

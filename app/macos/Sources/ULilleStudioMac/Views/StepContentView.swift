@@ -4,31 +4,33 @@ struct StepContentView: View {
   @Bindable var model: ProjectModel
 
   var body: some View {
-    Form {
+    VStack(spacing: 0) {
       if !model.validationErrors.isEmpty {
-        Section("Champs requis") {
-          VStack(alignment: .leading, spacing: 4) {
-            ForEach(model.validationErrors) { err in
-              Label(err.message, systemImage: "exclamationmark.triangle.fill")
-                .font(.caption)
-                .foregroundStyle(.orange)
-            }
+        VStack(alignment: .leading, spacing: 4) {
+          ForEach(model.validationErrors) { err in
+            Label(err.message, systemImage: "exclamationmark.triangle.fill")
+              .font(.caption)
+              .foregroundStyle(.orange)
           }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(.orange.opacity(0.10))
+        Divider()
       }
 
       switch model.docType {
       case .rapport:
-        RapportContentForm(model: model)
+        RapportEditorView(model: model)
       case .lettre:
-        LettreContentForm(model: model)
+        LettreEditorView(model: model)
       case .compteRendu:
-        CompteRenduContentForm(model: model)
+        CompteRenduEditorView(model: model)
       case .presentation:
-        PresentationContentForm(model: model)
+        PresentationEditorView(model: model)
       }
     }
-    .formStyle(.grouped)
     .onChange(of: model.contentSnapshot) { _, _ in
       model.handleContentChange()
     }

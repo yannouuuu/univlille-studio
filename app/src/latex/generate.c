@@ -119,7 +119,7 @@ static void gen_rapport(TexOut *o, const UlProject *p) {
 
   for (size_t i = 0; i < p->report_section_count; i++) {
     char *st = ul_latex_escape(ul_str_or(p->report_sections[i].title, "Section"));
-    char *sb = ul_latex_escape_paragraphs(ul_str_or(p->report_sections[i].body, ""));
+    char *sb = ul_latex_escape_rich_body(ul_str_or(p->report_sections[i].body, ""));
     out_fmt(o, "\\chapter{%s}\n\n%s\n\n", st, sb);
     free(st);
     free(sb);
@@ -140,7 +140,7 @@ static void gen_lettre(TexOut *o, const UlProject *p) {
   char *rec = ul_latex_escape_lines(ul_str_or(p->letter_recipient, ""));
   char *ld = ul_latex_escape_allow_today(ul_str_or(p->letter_location_date, "Lille, \\today"));
   char *obj = ul_latex_escape(ul_str_or(p->letter_object, ""));
-  char *body = ul_latex_escape_paragraphs(ul_str_or(p->letter_body, ""));
+  char *body = ul_latex_escape_rich_body(ul_str_or(p->letter_body, ""));
   char *sig = ul_latex_escape_lines(ul_str_or(p->letter_signature, ""));
   defer {
     free(dir); free(emit); free(addr); free(rec);
@@ -208,7 +208,7 @@ static void gen_compte_rendu(TexOut *o, const UlProject *p) {
 
   for (size_t i = 0; i < p->cr_section_count; i++) {
     char *st = ul_latex_escape(ul_str_or(p->cr_sections[i].title, "Section"));
-    char *sb = ul_latex_escape_paragraphs(ul_str_or(p->cr_sections[i].body, ""));
+    char *sb = ul_latex_escape_rich_body(ul_str_or(p->cr_sections[i].body, ""));
     out_fmt(o, "\\section{%s}\n\n%s\n\n", st, sb);
     free(st);
     free(sb);
@@ -225,12 +225,21 @@ static void emit_slide_bullets(TexOut *o, const char *body, const char *alert_te
       const char *nl = strchr(p, '\n');
       size_t len = nl ? (size_t)(nl - p) : strlen(p);
       while (len > 0 && (p[len - 1] == '\r' || p[len - 1] == ' ')) len--;
+      const char *start = p;
+      while (len > 0 && (*start == ' ' || *start == '\t')) {
+        start++;
+        len--;
+      }
+      if (len >= 2 && ((start[0] == '-' && start[1] == ' ') || (start[0] == '*' && start[1] == ' '))) {
+        start += 2;
+        len -= 2;
+      }
       if (len > 0) {
         char *line = malloc(len + 1);
         if (line) {
-          memcpy(line, p, len);
+          memcpy(line, start, len);
           line[len] = '\0';
-          char *esc = ul_latex_escape(line);
+          char *esc = ul_latex_escape_rich_inline(line);
           out_fmt(o, "  \\item %s\n", esc);
           free(esc);
           free(line);
@@ -241,7 +250,7 @@ static void emit_slide_bullets(TexOut *o, const char *body, const char *alert_te
     }
   }
   if (alert_text && alert_text[0]) {
-    char *ea = ul_latex_escape(alert_text);
+    char *ea = ul_latex_escape_rich_inline(alert_text);
     out_fmt(o, "  \\item \\alert{%s}\n", ea);
     free(ea);
   }
@@ -295,7 +304,7 @@ static void gen_presentation(TexOut *o, const UlProject *p) {
     emit_slide_bullets(o, sl->body, sl->alert_text);
     if (sl->block_title && sl->block_title[0]) {
       char *bt = ul_latex_escape(sl->block_title);
-      char *bb = ul_latex_escape_paragraphs(ul_str_or(sl->block_body, ""));
+      char *bb = ul_latex_escape_rich_body(ul_str_or(sl->block_body, ""));
       out_fmt(o, "\\begin{block}{%s}\n  %s\n\\end{block}\n", bt, bb);
       free(bt);
       free(bb);

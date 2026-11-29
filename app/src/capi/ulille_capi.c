@@ -242,14 +242,15 @@ bool ulc_copy_file(const char *src_path, const char *dst_path) {
   return ul_copy_file(src_path, dst_path);
 }
 
-bool ulc_compile_pdf(UlStudioHandle *handle,
-                     bool prefer_lualatex,
-                     char *out_pdf_path,
-                     size_t pdf_cap,
-                     char *out_summary,
-                     size_t sum_cap,
-                     char **out_log,
-                     int *out_compiler_kind) {
+static bool compile_internal(UlStudioHandle *handle,
+                             const char *custom_tex,
+                             bool prefer_lualatex,
+                             char *out_pdf_path,
+                             size_t pdf_cap,
+                             char *out_summary,
+                             size_t sum_cap,
+                             char **out_log,
+                             int *out_compiler_kind) {
   if (out_pdf_path && pdf_cap > 0) out_pdf_path[0] = '\0';
   if (out_summary && sum_cap > 0) out_summary[0] = '\0';
   if (out_log) *out_log = nullptr;
@@ -282,12 +283,13 @@ bool ulc_compile_pdf(UlStudioHandle *handle,
   char work_dir[4096];
   if (can_reuse) {
     snprintf(work_dir, sizeof(work_dir), "%s", handle->active_build_dir);
-    char *tex = ul_generate_main_tex(&snap);
+    char *generated = custom_tex ? nullptr : ul_generate_main_tex(&snap);
+    const char *tex_to_write = custom_tex ? custom_tex : generated;
     char main_path[4096];
-    bool staged = tex &&
+    bool staged = tex_to_write &&
                   ul_path_join(main_path, sizeof(main_path), work_dir, "main.tex") &&
-                  ul_write_file(main_path, tex, strlen(tex));
-    free(tex);
+                  ul_write_file(main_path, tex_to_write, strlen(tex_to_write));
+    free(generated);
     ul_project_free(&snap);
     if (!staged) {
       if (handle->compile_mu) ul_mutex_unlock(handle->compile_mu);
@@ -306,7 +308,13 @@ bool ulc_compile_pdf(UlStudioHandle *handle,
       return false;
     }
 
-    if (!ul_project_stage_build_dir(&snap, assets, work_dir)) {
+    bool staged = ul_project_stage_build_dir(&snap, assets, work_dir);
+    if (staged && custom_tex) {
+      char main_path[4096];
+      staged = ul_path_join(main_path, sizeof(main_path), work_dir, "main.tex") &&
+               ul_write_file(main_path, custom_tex, strlen(custom_tex));
+    }
+    if (!staged) {
       ul_project_free(&snap);
       ul_remove_tree(work_dir);
       if (handle->compile_mu) ul_mutex_unlock(handle->compile_mu);
@@ -340,6 +348,32 @@ bool ulc_compile_pdf(UlStudioHandle *handle,
   if (handle->compile_mu) ul_mutex_unlock(handle->compile_mu);
   ul_compile_result_free(&res);
   return ok;
+}
+
+bool ulc_compile_pdf(UlStudioHandle *handle,
+                     bool prefer_lualatex,
+                     char *out_pdf_path,
+                     size_t pdf_cap,
+                     char *out_summary,
+                     size_t sum_cap,
+                     char **out_log,
+                     int *out_compiler_kind) {
+  return compile_internal(handle, nullptr, prefer_lualatex,
+                          out_pdf_path, pdf_cap, out_summary, sum_cap, out_log, out_compiler_kind);
+}
+
+bool ulc_compile_custom_tex(UlStudioHandle *handle,
+                            const char *custom_tex,
+                            bool prefer_lualatex,
+                            char *out_pdf_path,
+                            size_t pdf_cap,
+                            char *out_summary,
+                            size_t sum_cap,
+                            char **out_log,
+                            int *out_compiler_kind) {
+  if (!custom_tex) return false;
+  return compile_internal(handle, custom_tex, prefer_lualatex,
+                          out_pdf_path, pdf_cap, out_summary, sum_cap, out_log, out_compiler_kind);
 }
 
 bool ulc_open_folder(const char *path) {

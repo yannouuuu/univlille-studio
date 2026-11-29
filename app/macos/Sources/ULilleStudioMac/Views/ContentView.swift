@@ -11,8 +11,14 @@ struct ContentView: View {
           .transition(stepTransition)
       } else {
         HSplitView {
-          StepEditorView(model: model)
-            .frame(minWidth: 360, idealWidth: 420, maxWidth: 520, maxHeight: .infinity)
+          Group {
+            if model.isExpertMode {
+              ExpertLatexEditorView(model: model)
+            } else {
+              StepEditorView(model: model)
+            }
+          }
+          .frame(minWidth: 380, idealWidth: 460, maxWidth: 580, maxHeight: .infinity)
 
           PDFPreviewPane(model: model)
             .frame(minWidth: 420, maxWidth: .infinity, maxHeight: .infinity)
@@ -74,6 +80,22 @@ struct ContentView: View {
 
           Button("Recompiler", systemImage: "arrow.clockwise", action: model.recompileNow)
             .help("Recompiler le PDF (⌘R)")
+        }
+
+        #if compiler(>=6.2)
+        if #available(macOS 26.0, *) {
+          ToolbarSpacer(.fixed, placement: .primaryAction)
+        }
+        #endif
+
+        ToolbarItem(placement: .primaryAction) {
+          Button(
+            model.isExpertMode ? "Mode visuel" : "Mode Expert",
+            systemImage: "chevron.left.forwardslash.chevron.right",
+            action: model.toggleExpertMode
+          )
+          .tint(model.isExpertMode ? ULBrand.indigo : nil)
+          .help("Éditeur LaTeX expert avec synchronisation du style (⌘⌥E)")
         }
 
         #if compiler(>=6.2)

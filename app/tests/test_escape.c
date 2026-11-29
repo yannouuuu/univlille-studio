@@ -39,6 +39,25 @@ int main(void) {
   UL_CHECK(strcmp(s6, "Université de Lille — café € αβ") == 0);
   free(s6);
 
+  char *s7 = ul_latex_escape_rich_inline("**Gras** *Italique* ==Sur== !!Acc!! `a_b` 100%");
+  UL_CHECK(s7 != nullptr);
+  UL_CHECK(strstr(s7, "\\textbf{Gras}") != nullptr);
+  UL_CHECK(strstr(s7, "\\textit{Italique}") != nullptr);
+  UL_CHECK(strstr(s7, "\\surligne{Sur}") != nullptr);
+  UL_CHECK(strstr(s7, "\\colorie{Acc}") != nullptr);
+  UL_CHECK(strstr(s7, "\\texttt{a\\_b}") != nullptr);
+  UL_CHECK(strstr(s7, "100\\%") != nullptr);
+  free(s7);
+
+  char *s8 = ul_latex_escape_rich_body("### Titre\n- Item **un**\n- Item deux\n\n1. Etape\n> Note");
+  UL_CHECK(s8 != nullptr);
+  UL_CHECK(strstr(s8, "\\subsection*{Titre}") != nullptr);
+  UL_CHECK(strstr(s8, "\\begin{itemize}") != nullptr);
+  UL_CHECK(strstr(s8, "\\item Item \\textbf{un}") != nullptr);
+  UL_CHECK(strstr(s8, "\\begin{enumerate}") != nullptr);
+  UL_CHECK(strstr(s8, "\\begin{quote}") != nullptr);
+  free(s8);
+
   printf("PASS test_escape\n");
   return 0;
 }

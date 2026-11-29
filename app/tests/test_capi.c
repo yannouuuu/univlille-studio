@@ -74,6 +74,18 @@ int main(void) {
     UL_CHECK(ok_warm);
     UL_CHECK(ul_file_exists(pdf_path));
     ulc_free_string(log);
+
+    /* Custom expert LaTeX compile reuses staging cleanly. */
+    char *expert_tex = ulc_generate_main_tex(h);
+    UL_CHECK(expert_tex != nullptr);
+    log = nullptr;
+    pdf_path[0] = '\0';
+    bool ok_custom = ulc_compile_custom_tex(h, expert_tex, false, pdf_path, sizeof(pdf_path),
+                                            summary, sizeof(summary), &log, &kind);
+    UL_CHECK(ok_custom);
+    UL_CHECK(ul_file_exists(pdf_path));
+    ulc_free_string(expert_tex);
+    ulc_free_string(log);
   }
 
   ul_remove_tree(tmp);

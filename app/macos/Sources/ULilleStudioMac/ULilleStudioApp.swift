@@ -55,9 +55,14 @@ struct ULilleStudioApp: App {
         Button("4. Export") { model.goToStep(.export) }
           .keyboardShortcut("4", modifiers: .command)
         Divider()
+        Button(
+          model.isExpertMode ? "Quitter le mode Expert" : "Mode Expert LaTeX",
+          action: model.toggleExpertMode
+        )
+        .keyboardShortcut("e", modifiers: [.command, .option])
         Button("Recompiler le PDF", action: model.recompileNow)
           .keyboardShortcut("r", modifiers: .command)
-        Button("Exporter ZIP", action: model.exportZIPInteractive)
+        Button("Exporter en PDF", action: model.exportPDFInteractive)
           .keyboardShortcut("e", modifiers: .command)
         Button("Basculer clair / sombre", action: model.toggleDarkMode)
           .keyboardShortcut("d", modifiers: [.command, .shift])

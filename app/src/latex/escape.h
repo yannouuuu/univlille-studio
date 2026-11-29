@@ -18,4 +18,11 @@ char *ul_latex_escape_lines(const char *input);
 /* Echappe un corps de texte en paragraphes LaTeX (\n\n -> ligne vide). */
 char *ul_latex_escape_paragraphs(const char *input);
 
+/* Echappe une ligne enrichie (**gras**, *italique*, ==surligne==, !!accent!!, `code`). */
+char *ul_latex_escape_rich_inline(const char *input);
+
+/* Convertit un corps de texte enrichi (### sous-titre, - puces, 1. liste, > citation)
+ * en LaTeX sûr sans casser la numérotation ni les sommaires automatiques. */
+char *ul_latex_escape_rich_body(const char *input);
+
 #endif

@@ -10,50 +10,67 @@ struct StepExportView: View {
       } header: {
         Text("Identifiant d'export")
       } footer: {
-        Text("Utilisé comme nom du dossier ou de l'archive ZIP générée (\(model.suggestedSlug()).zip).")
+        Text("Nom utilisé pour les fichiers générés (\(model.suggestedSlug()).pdf / .html / .png / .zip).")
       }
 
-      Section("Contenu du projet autonome") {
-        LabeledContent("Source LaTeX", value: "main.tex (chemins relatifs)")
-        LabeledContent("Styles officiels", value: "ulille-*.sty + ulille-config.sty")
-        LabeledContent("Ressources", value: "img/ + Marianne & Spectral")
-        LabeledContent("Outillage", value: "Makefile, latexmkrc, LICENSES/")
+      Section("Export principal (par défaut)") {
+        Button(action: model.exportPDFInteractive) {
+          Label("Exporter en PDF", systemImage: "doc.richtext.fill")
+            .frame(maxWidth: .infinity)
+        }
+        .controlSize(.large)
+        .buttonStyle(.borderedProminent)
+        .tint(ULBrand.indigo)
       }
 
-      Section("Actions d'export") {
-        VStack(alignment: .leading, spacing: 10) {
+      Section("Web et Images") {
+        Button(action: model.exportHTMLInteractive) {
+          Label("Exporter en HTML autonome", systemImage: "globe")
+            .frame(maxWidth: .infinity)
+        }
+        .controlSize(.large)
+        .buttonStyle(.bordered)
+
+        Picker("Format d'export PNG", selection: $model.pngExportMode) {
+          ForEach(PNGExportMode.allCases) { mode in
+            Text(mode.title).tag(mode)
+          }
+        }
+        .pickerStyle(.segmented)
+
+        Button(action: model.exportPNGInteractive) {
+          Label(
+            model.pngExportMode == .singleLongPage
+              ? "Exporter en PNG (page entière)"
+              : "Exporter les pages PNG (ZIP)",
+            systemImage: "photo.on.rectangle"
+          )
+          .frame(maxWidth: .infinity)
+        }
+        .controlSize(.large)
+        .buttonStyle(.bordered)
+      }
+
+      Section("Sources LaTeX") {
+        HStack(spacing: 10) {
           Button(action: model.exportZIPInteractive) {
-            Label("Exporter l'archive ZIP (Overleaf)", systemImage: "archivebox.fill")
+            Label("Archive Overleaf (ZIP)", systemImage: "archivebox")
               .frame(maxWidth: .infinity)
           }
-          .controlSize(.large)
-          .buttonStyle(.borderedProminent)
-          .tint(ULBrand.indigo)
+          .buttonStyle(.bordered)
 
-          HStack(spacing: 10) {
-            Button(action: model.exportDirectoryInteractive) {
-              Label("Dossier LaTeX", systemImage: "folder")
-                .frame(maxWidth: .infinity)
-            }
-            .controlSize(.large)
-            .buttonStyle(.bordered)
-
-            Button(action: model.exportPDFInteractive) {
-              Label("Enregistrer PDF", systemImage: "doc.fill")
-                .frame(maxWidth: .infinity)
-            }
-            .controlSize(.large)
-            .buttonStyle(.bordered)
-          }
-
-          Button(action: model.copyMainTexToClipboard) {
-            Label("Copier le code main.tex", systemImage: "doc.on.doc")
+          Button(action: model.exportDirectoryInteractive) {
+            Label("Dossier LaTeX", systemImage: "folder")
               .frame(maxWidth: .infinity)
           }
-          .controlSize(.regular)
           .buttonStyle(.bordered)
         }
-        .padding(.vertical, 4)
+
+        Button(action: model.copyMainTexToClipboard) {
+          Label("Copier le code main.tex", systemImage: "doc.on.doc")
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
       }
 
       if let msg = model.exportBannerMessage {

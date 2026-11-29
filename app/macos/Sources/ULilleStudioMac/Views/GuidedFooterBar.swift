@@ -31,7 +31,7 @@ struct GuidedFooterBar: View {
             .buttonStyle(.borderedProminent)
             .tint(ULBrand.indigo)
         } else {
-          Button("Exporter l'archive ZIP", systemImage: "archivebox.fill", action: model.exportZIPInteractive)
+          Button("Exporter en PDF", systemImage: "doc.richtext.fill", action: model.exportPDFInteractive)
             .buttonStyle(.borderedProminent)
             .tint(ULBrand.indigo)
         }

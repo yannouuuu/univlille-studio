@@ -63,6 +63,16 @@ struct SettingsSheet: View {
           Toggle("Apparence sombre", isOn: $model.darkModeEnabled)
         }
 
+        Section {
+          Toggle("Protéger les sommaires automatiques", isOn: $model.protectAutoToc)
+          Toggle("Autoriser les métadonnées avancées", isOn: $model.allowAdvancedMetadata)
+          Toggle("Synchroniser le style depuis le mode Expert", isOn: $model.allowExpertStyleSync)
+        } header: {
+          Text("Protection et structure")
+        } footer: {
+          Text("Lorsque les sommaires automatiques sont protégés, la table des matières du document reste verrouillée et préservée.")
+        }
+
         Section("Compilation LaTeX") {
           LabeledContent("Moteur actif", value: model.compileState.shortLabel)
 

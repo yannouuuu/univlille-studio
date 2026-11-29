@@ -63,6 +63,18 @@ UL_CAPI bool ulc_compile_pdf(UlStudioHandle *handle,
                              char **out_log,
                              int *out_compiler_kind);
 
+/* Compiles arbitrary expert LaTeX source (`custom_tex`) inside the handle's
+ * incremental staging directory, preserving asset paths and style packages. */
+UL_CAPI bool ulc_compile_custom_tex(UlStudioHandle *handle,
+                                    const char *custom_tex,
+                                    bool prefer_lualatex,
+                                    char *out_pdf_path,
+                                    size_t pdf_cap,
+                                    char *out_summary,
+                                    size_t sum_cap,
+                                    char **out_log,
+                                    int *out_compiler_kind);
+
 UL_CAPI bool ulc_open_folder(const char *path);
 UL_CAPI void ulc_free_string(char *s);
 
